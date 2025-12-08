@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,9 +9,11 @@ import {
   DollarSign, 
   Users, 
   Instagram,
-  ArrowRight
+  ArrowRight,
+  Map
 } from "lucide-react";
 import { DriverRatings } from "@/components/ratings/DriverRatings";
+import RideMap from "@/components/map/RideMap";
 
 interface RideCardProps {
   ride: {
@@ -43,11 +46,18 @@ const RideCard = ({
   showBookButton = true,
   showDriverInfo = true 
 }: RideCardProps) => {
+  const [showMap, setShowMap] = useState(false);
   const departureDate = new Date(ride.departure_time);
   
   return (
     <Card className="glass-strong card-hover overflow-hidden">
       <CardContent className="p-0">
+        {/* Map View */}
+        {showMap && (
+          <div className="h-48 border-b border-border">
+            <RideMap origin={ride.origin} destination={ride.destination} />
+          </div>
+        )}
         {/* Route Header */}
         <div className="p-4 border-b border-border">
           <div className="flex items-center gap-3">
@@ -143,6 +153,15 @@ const RideCard = ({
             )}
             
             <div className="flex gap-2 ml-auto">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => setShowMap(!showMap)}
+                className="gap-1"
+              >
+                <Map className="w-4 h-4" />
+                {showMap ? "Hide" : "Map"}
+              </Button>
               {onView && (
                 <Button variant="ghost" size="sm" onClick={onView}>
                   View Details
