@@ -13,11 +13,13 @@ import RiderAlerts from "./pages/rider/RiderAlerts";
 import RiderBookings from "./pages/rider/RiderBookings";
 import DriverDashboard from "./pages/driver/DriverDashboard";
 import CreateRide from "./pages/driver/CreateRide";
+import DriverMyRides from "./pages/driver/DriverMyRides";
 import Profile from "./pages/Profile";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminRides from "./pages/admin/AdminRides";
 import AdminSettings from "./pages/admin/AdminSettings";
+import RideChat from "./pages/chat/RideChat";
 
 const queryClient = new QueryClient();
 
@@ -47,8 +49,11 @@ const AppRoutes = () => (
     {/* Driver Routes */}
     <Route path="/driver" element={<ProtectedRoute><DriverDashboard /></ProtectedRoute>} />
     <Route path="/driver/create" element={<ProtectedRoute><CreateRide /></ProtectedRoute>} />
-    <Route path="/driver/rides" element={<ProtectedRoute><DriverDashboard /></ProtectedRoute>} />
+    <Route path="/driver/rides" element={<ProtectedRoute><DriverMyRides /></ProtectedRoute>} />
     <Route path="/driver/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+    
+    {/* Chat Route */}
+    <Route path="/chat/:rideId" element={<ProtectedRoute><RideChat /></ProtectedRoute>} />
     
     {/* Admin Routes */}
     <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
