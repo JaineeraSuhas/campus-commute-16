@@ -43,7 +43,7 @@ const Index = () => {
             <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
               <Car className="w-5 h-5 text-primary-foreground" />
             </div>
-            <span className="font-display font-bold text-lg">College Carpool</span>
+            <span className="font-display font-bold text-lg">Humsafar</span>
           </Link>
           
           <div className="flex items-center gap-4">
@@ -82,9 +82,7 @@ const Index = () => {
         duration: 0.7,
         delay: 0.2
       }} className="text-5xl md:text-7xl lg:text-8xl font-display font-bold tracking-tight mb-6">
-          <span className="gradient-text-white">College</span>
-          <br />
-          <span className="gradient-text">Carpool</span>
+          <span className="gradient-text">Humsafar</span>
         </motion.h1>
         
         <motion.p initial={{
@@ -97,8 +95,7 @@ const Index = () => {
         duration: 0.7,
         delay: 0.4
       }} className="max-w-xl text-lg md:text-xl text-muted-foreground mb-10">
-          Save money, meet students, and commute smarter. 
-          The AI-powered ride sharing platform for your campus.
+          Your trusted travel companion. Save money, meet fellow students, and commute smarter with AI-powered ride sharing.
         </motion.p>
 
         <motion.div initial={{
