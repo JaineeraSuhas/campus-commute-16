@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { User, Instagram, Phone, GraduationCap, Loader2 } from "lucide-react";
+import { User, Instagram, Phone, GraduationCap, Loader2, AlertTriangle, UserPlus } from "lucide-react";
 import { toast } from "sonner";
+import { AvatarUpload } from "@/components/profile/AvatarUpload";
 
 const Profile = () => {
   const { user } = useAuth();
@@ -18,7 +19,14 @@ const Profile = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [profile, setProfile] = useState({
-    full_name: "", phone: "", instagram_handle: "", college: "", bio: ""
+    full_name: "",
+    phone: "",
+    instagram_handle: "",
+    college: "",
+    bio: "",
+    avatar_url: "",
+    emergency_contact_name: "",
+    emergency_contact_phone: ""
   });
 
   useEffect(() => {
@@ -33,7 +41,10 @@ const Profile = () => {
         phone: data.phone || "",
         instagram_handle: data.instagram_handle || "",
         college: data.college || "",
-        bio: data.bio || ""
+        bio: data.bio || "",
+        avatar_url: data.avatar_url || "",
+        emergency_contact_name: data.emergency_contact_name || "",
+        emergency_contact_phone: data.emergency_contact_phone || ""
       });
     } catch (error) {
       console.error(error);
@@ -56,6 +67,12 @@ const Profile = () => {
     }
   };
 
+  const handleAvatarUpload = (url: string) => {
+    setProfile({ ...profile, avatar_url: url });
+    // Also save to database
+    supabase.from('profiles').update({ avatar_url: url }).eq('id', user?.id);
+  };
+
   if (loading) {
     return (
       <DashboardLayout type={type}>
@@ -71,6 +88,19 @@ const Profile = () => {
       <div className="max-w-2xl mx-auto space-y-6">
         <h1 className="text-3xl font-display font-bold">Profile Settings</h1>
         
+        {/* Avatar Upload */}
+        <Card className="glass">
+          <CardContent className="p-6">
+            <AvatarUpload
+              userId={user?.id || ''}
+              currentAvatarUrl={profile.avatar_url}
+              onUpload={handleAvatarUpload}
+              userName={profile.full_name}
+            />
+          </CardContent>
+        </Card>
+
+        {/* Personal Info */}
         <Card className="glass">
           <CardHeader>
             <CardTitle>Personal Information</CardTitle>
@@ -114,6 +144,57 @@ const Profile = () => {
                 Save Changes
               </Button>
             </form>
+          </CardContent>
+        </Card>
+
+        {/* Emergency Contact */}
+        <Card className="glass border-orange-500/20">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-orange-500">
+              <AlertTriangle className="w-5 h-5" />
+              Emergency Contact
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                This contact will be notified if you trigger an SOS alert during a ride.
+              </p>
+              <div className="space-y-2">
+                <Label>Contact Name</Label>
+                <div className="relative">
+                  <UserPlus className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input 
+                    placeholder="Mom, Dad, Friend..." 
+                    value={profile.emergency_contact_name} 
+                    onChange={(e) => setProfile({...profile, emergency_contact_name: e.target.value})} 
+                    className="pl-10" 
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Contact Phone</Label>
+                <div className="relative">
+                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input 
+                    type="tel"
+                    placeholder="+1 (555) 123-4567" 
+                    value={profile.emergency_contact_phone} 
+                    onChange={(e) => setProfile({...profile, emergency_contact_phone: e.target.value})} 
+                    className="pl-10" 
+                  />
+                </div>
+              </div>
+              <Button 
+                onClick={handleSave}
+                variant="outline" 
+                disabled={saving}
+                className="border-orange-500/50 text-orange-500 hover:bg-orange-500/10"
+              >
+                {saving && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
+                Save Emergency Contact
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
