@@ -40,6 +40,7 @@ import {
   MessageCircle,
   User,
   Loader2,
+  CheckCircle,
 } from 'lucide-react';
 
 interface Booking {
@@ -196,6 +197,42 @@ export default function DriverMyRides() {
     }
   };
 
+  const handleCompleteRide = async (rideId: string) => {
+    const { error } = await supabase
+      .from('rides')
+      .update({ status: 'completed' })
+      .eq('id', rideId);
+
+    if (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to complete ride',
+        variant: 'destructive',
+      });
+    } else {
+      // Create notifications for passengers to rate the ride
+      const ride = rides.find(r => r.id === rideId);
+      if (ride && ride.bookings) {
+        const confirmedBookings = ride.bookings.filter(b => b.status === 'confirmed');
+        for (const booking of confirmedBookings) {
+          await supabase.from('notifications').insert({
+            user_id: (booking as any).passenger_id || booking.passenger?.email,
+            title: 'Rate Your Ride',
+            message: `Your ride from ${ride.origin} to ${ride.destination} is complete! Please rate your experience.`,
+            type: 'rating',
+            related_ride_id: rideId,
+          });
+        }
+      }
+
+      toast({
+        title: 'Ride Completed',
+        description: 'Passengers have been notified to rate their experience',
+      });
+      fetchMyRides();
+    }
+  };
+
   const getStatusBadge = (status: string) => {
     const variants: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
       scheduled: { variant: 'default', label: 'Scheduled' },
@@ -257,6 +294,15 @@ export default function DriverMyRides() {
                       </div>
                       {ride.status === 'scheduled' && (
                         <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleCompleteRide(ride.id)}
+                            className="text-green-600 hover:text-green-700"
+                          >
+                            <CheckCircle className="w-4 h-4 mr-1" />
+                            Complete
+                          </Button>
                           <Button
                             variant="outline"
                             size="sm"

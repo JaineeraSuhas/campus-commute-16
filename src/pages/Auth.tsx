@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { toast } from "sonner";
 import { Car, Mail, Lock, User, Loader2 } from "lucide-react";
 import { z } from "zod";
+import { ShaderBackground } from "@/components/ShaderBackground";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email"),
@@ -103,8 +104,9 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-background">
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent" />
+    <div className="min-h-screen flex items-center justify-center px-4 py-12 relative">
+      <ShaderBackground />
+      <div className="absolute inset-0 bg-background/60 backdrop-blur-sm" />
       
       <Card className="w-full max-w-md relative glass-strong">
         <CardHeader className="text-center">
