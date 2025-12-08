@@ -203,6 +203,44 @@ export type Database = {
         }
         Relationships: []
       }
+      ride_ratings: {
+        Row: {
+          created_at: string
+          driver_id: string
+          id: string
+          passenger_id: string
+          rating: number
+          review: string | null
+          ride_id: string
+        }
+        Insert: {
+          created_at?: string
+          driver_id: string
+          id?: string
+          passenger_id: string
+          rating: number
+          review?: string | null
+          ride_id: string
+        }
+        Update: {
+          created_at?: string
+          driver_id?: string
+          id?: string
+          passenger_id?: string
+          rating?: number
+          review?: string | null
+          ride_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_ratings_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rides: {
         Row: {
           available_seats: number
