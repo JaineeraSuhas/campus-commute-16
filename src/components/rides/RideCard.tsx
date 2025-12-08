@@ -10,6 +10,7 @@ import {
   Instagram,
   ArrowRight
 } from "lucide-react";
+import { DriverRatings } from "@/components/ratings/DriverRatings";
 
 interface RideCardProps {
   ride: {
@@ -23,6 +24,7 @@ interface RideCardProps {
     available_seats: number;
     total_seats: number;
     details?: string;
+    driver_id?: string;
     driver?: {
       full_name?: string;
       instagram_handle?: string;
@@ -122,6 +124,9 @@ const RideCard = ({
                 </div>
                 <div>
                   <p className="text-sm font-medium">{ride.driver.full_name || "Driver"}</p>
+                  {ride.driver_id && (
+                    <DriverRatings driverId={ride.driver_id} />
+                  )}
                   {ride.driver.instagram_handle && (
                     <a 
                       href={`https://instagram.com/${ride.driver.instagram_handle}`}
