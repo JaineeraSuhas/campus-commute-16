@@ -2,10 +2,11 @@ import { ReactNode, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { 
   Car, 
   Users, 
-  Bell, 
+  Bell,
   User, 
   LogOut, 
   Menu, 
@@ -85,12 +86,15 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
             <span className="font-display font-bold capitalize">{type} Mode</span>
           </Link>
           
-          <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-2 hover:bg-secondary rounded-lg"
-          >
-            {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          <div className="flex items-center gap-2">
+            <NotificationBell />
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="p-2 hover:bg-secondary rounded-lg"
+            >
+              {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -242,7 +246,11 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
 
       {/* Main Content */}
       <main className="lg:pl-64 pt-16 lg:pt-0 min-h-screen">
-        <div className="p-4 lg:p-8">
+        {/* Desktop notification bell */}
+        <div className="hidden lg:flex justify-end p-4 pb-0">
+          <NotificationBell />
+        </div>
+        <div className="p-4 lg:p-8 lg:pt-4">
           {children}
         </div>
       </main>
