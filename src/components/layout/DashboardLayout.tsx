@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { ShaderAnimation } from "@/components/ShaderAnimation";
 import { 
   Car, 
   Users, 
@@ -70,7 +71,8 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
   const theme = themeColors[type];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative">
+      <ShaderAnimation />
       {/* Mobile Header */}
       <header className="lg:hidden fixed top-0 left-0 right-0 z-50 h-16 border-b border-border bg-card/80 backdrop-blur-lg">
         <div className="flex items-center justify-between h-full px-4">
