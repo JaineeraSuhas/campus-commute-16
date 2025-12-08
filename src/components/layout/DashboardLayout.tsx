@@ -18,7 +18,8 @@ import {
   History,
   Settings,
   Shield,
-  LayoutDashboard
+  LayoutDashboard,
+  Map
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +42,7 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
   const riderNav = [
     { href: "/rider", icon: LayoutDashboard, label: "Dashboard" },
     { href: "/rider/search", icon: Search, label: "Find Rides" },
+    { href: "/map", icon: Map, label: "Map View" },
     { href: "/rider/alerts", icon: Bell, label: "My Alerts" },
     { href: "/rider/bookings", icon: History, label: "My Bookings" },
     { href: "/rider/profile", icon: User, label: "Profile" },
@@ -71,10 +73,10 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
   const theme = themeColors[type];
 
   return (
-    <div className="min-h-screen bg-background relative">
+    <div className="min-h-screen relative">
       <ShaderAnimation />
-      {/* Mobile Header */}
-      <header className="lg:hidden fixed top-0 left-0 right-0 z-50 h-16 border-b border-border bg-card/80 backdrop-blur-lg">
+      {/* Mobile Header - Glass morphism */}
+      <header className="lg:hidden fixed top-0 left-0 right-0 z-50 h-16 border-b border-border/50 glass-strong">
         <div className="flex items-center justify-between h-full px-4">
           <Link to="/" className="flex items-center gap-2">
             <div className={cn(
@@ -100,15 +102,14 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
         </div>
       </header>
 
-      {/* Sidebar */}
+      {/* Sidebar - Glass morphism */}
       <aside className={cn(
-        "fixed top-0 left-0 z-40 h-screen w-64 border-r bg-card transition-transform duration-300 lg:translate-x-0",
-        theme.border,
+        "fixed top-0 left-0 z-40 h-screen w-64 border-r border-border/50 glass-strong transition-transform duration-300 lg:translate-x-0",
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
       )}>
-        <div className={cn("flex flex-col h-full bg-gradient-to-b", theme.bg)}>
+        <div className="flex flex-col h-full">
           {/* Logo */}
-          <div className="h-16 flex items-center gap-2 px-4 border-b border-border">
+          <div className="h-16 flex items-center gap-2 px-4 border-b border-border/50">
             <Link to="/" className="flex items-center gap-2">
               <div className={cn(
                 "w-8 h-8 rounded-lg flex items-center justify-center",
@@ -132,10 +133,10 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
 
           {/* Mode Switcher - Only show for rider/driver */}
           {type !== "admin" && (
-            <div className="p-4 border-b border-border">
-              <div className="flex rounded-lg bg-secondary/50 p-1">
+            <div className="p-4 border-b border-border/50">
+              <div className="flex rounded-lg bg-background/30 backdrop-blur-sm p-1">
                 <Link 
-                  to="/rider" 
+                  to="/rider"
                   className={cn(
                     "flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-sm font-medium transition-all",
                     type === "rider" 
@@ -205,7 +206,7 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
           </nav>
 
           {/* User */}
-          <div className="p-4 border-t border-border">
+          <div className="p-4 border-t border-border/50">
             <div className="flex items-center gap-3 mb-3">
               <div className={cn(
                 "w-10 h-10 rounded-full flex items-center justify-center",
@@ -241,13 +242,13 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
       {/* Overlay */}
       {sidebarOpen && (
         <div 
-          className="fixed inset-0 z-30 bg-background/80 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-30 bg-background/50 backdrop-blur-sm lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      {/* Main Content */}
-      <main className="lg:pl-64 pt-16 lg:pt-0 min-h-screen">
+      {/* Main Content - Transparent to show shader */}
+      <main className="lg:pl-64 pt-16 lg:pt-0 min-h-screen relative z-10">
         {/* Desktop notification bell */}
         <div className="hidden lg:flex justify-end p-4 pb-0">
           <NotificationBell />

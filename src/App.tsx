@@ -20,6 +20,7 @@ import AdminUsers from "./pages/admin/AdminUsers";
 import AdminRides from "./pages/admin/AdminRides";
 import AdminSettings from "./pages/admin/AdminSettings";
 import RideChat from "./pages/chat/RideChat";
+import FullMapView from "./pages/map/FullMapView";
 
 const queryClient = new QueryClient();
 
@@ -54,6 +55,9 @@ const AppRoutes = () => (
     
     {/* Chat Route */}
     <Route path="/chat/:rideId" element={<ProtectedRoute><RideChat /></ProtectedRoute>} />
+    
+    {/* Map Route */}
+    <Route path="/map" element={<ProtectedRoute><FullMapView /></ProtectedRoute>} />
     
     {/* Admin Routes */}
     <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
