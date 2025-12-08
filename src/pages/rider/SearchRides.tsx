@@ -87,13 +87,10 @@ const SearchRides = () => {
     try {
       let query = supabase
         .from('rides')
-<<<<<<< Updated upstream
-        .select('*')
-=======
         .select(`
-          *
+          *,
+          driver:profiles!rides_driver_id_fkey(full_name, instagram_handle, avatar_url)
         `)
->>>>>>> Stashed changes
         .eq('status', 'scheduled')
         .gt('available_seats', 0)
         .gte('departure_time', new Date().toISOString())
@@ -106,54 +103,10 @@ const SearchRides = () => {
         query = query.ilike('destination', `%${searchDest}%`);
       }
 
-<<<<<<< Updated upstream
-      const { data: ridesData, error: ridesError } = await query;
+      const { data, error } = await query;
       
-      if (ridesError) throw ridesError;
-
-      // Fetch driver profiles separately
-      if (ridesData && ridesData.length > 0) {
-        const driverIds = [...new Set(ridesData.map(r => r.driver_id))];
-        const { data: profilesData, error: profilesError } = await supabase
-          .from('profiles')
-          .select('id, full_name, instagram_handle, avatar_url')
-          .in('id', driverIds);
-
-        if (profilesError) throw profilesError;
-
-        // Map profiles to rides
-        const profilesMap = new Map(profilesData?.map(p => [p.id, p]) || []);
-        const ridesWithDrivers = ridesData.map(ride => ({
-          ...ride,
-          driver: profilesMap.get(ride.driver_id) || null
-        }));
-        
-        setRides(ridesWithDrivers);
-      } else {
-        setRides([]);
-      }
-=======
-      const { data: ridesData, error } = await query;
-
       if (error) throw error;
-
-      // Fetch driver profiles
-      const driverIds = [...new Set(ridesData?.map(ride => ride.driver_id) || [])];
-      const { data: profilesData, error: profilesError } = await supabase
-        .from('profiles')
-        .select('id, full_name, instagram_handle, avatar_url')
-        .in('id', driverIds);
-
-      if (profilesError) throw profilesError;
-
-      // Map profiles to rides
-      const ridesWithDrivers = ridesData?.map(ride => ({
-        ...ride,
-        driver: profilesData?.find(profile => profile.id === ride.driver_id) || null
-      })) || [];
-
-      setRides(ridesWithDrivers);
->>>>>>> Stashed changes
+      setRides(data || []);
     } catch (error) {
       console.error('Error fetching rides:', error);
       toast.error('Failed to fetch rides');
