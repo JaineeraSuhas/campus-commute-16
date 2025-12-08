@@ -14,6 +14,7 @@ import RiderBookings from "./pages/rider/RiderBookings";
 import DriverDashboard from "./pages/driver/DriverDashboard";
 import CreateRide from "./pages/driver/CreateRide";
 import DriverMyRides from "./pages/driver/DriverMyRides";
+import DriverVerification from "./pages/driver/DriverVerification";
 import Profile from "./pages/Profile";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
@@ -21,6 +22,7 @@ import AdminRides from "./pages/admin/AdminRides";
 import AdminSettings from "./pages/admin/AdminSettings";
 import RideChat from "./pages/chat/RideChat";
 import FullMapView from "./pages/map/FullMapView";
+import PublicDriverProfile from "./pages/profile/PublicDriverProfile";
 
 const queryClient = new QueryClient();
 
@@ -51,7 +53,11 @@ const AppRoutes = () => (
     <Route path="/driver" element={<ProtectedRoute><DriverDashboard /></ProtectedRoute>} />
     <Route path="/driver/create" element={<ProtectedRoute><CreateRide /></ProtectedRoute>} />
     <Route path="/driver/rides" element={<ProtectedRoute><DriverMyRides /></ProtectedRoute>} />
+    <Route path="/driver/verification" element={<ProtectedRoute><DriverVerification /></ProtectedRoute>} />
     <Route path="/driver/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+    
+    {/* Public Driver Profile */}
+    <Route path="/driver/:driverId" element={<PublicDriverProfile />} />
     
     {/* Chat Route */}
     <Route path="/chat/:rideId" element={<ProtectedRoute><RideChat /></ProtectedRoute>} />
