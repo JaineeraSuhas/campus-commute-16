@@ -1,0 +1,258 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import DashboardLayout from "@/components/layout/DashboardLayout";
+import RideCard from "@/components/rides/RideCard";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { 
+  Search, 
+  Sparkles, 
+  MapPin,
+  Loader2,
+  Filter
+} from "lucide-react";
+import { toast } from "sonner";
+
+const SearchRides = () => {
+  const { user } = useAuth();
+  const [rides, setRides] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searching, setSearching] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
+  
+  const [origin, setOrigin] = useState("");
+  const [destination, setDestination] = useState("");
+  const [aiPrompt, setAiPrompt] = useState("");
+
+  useEffect(() => {
+    fetchRides();
+  }, []);
+
+  const fetchRides = async (searchOrigin?: string, searchDest?: string) => {
+    setSearching(true);
+    try {
+      let query = supabase
+        .from('rides')
+        .select(`
+          *,
+          driver:profiles!rides_driver_id_fkey(full_name, instagram_handle)
+        `)
+        .eq('status', 'scheduled')
+        .gt('available_seats', 0)
+        .gte('departure_time', new Date().toISOString())
+        .order('departure_time', { ascending: true });
+
+      if (searchOrigin) {
+        query = query.ilike('origin', `%${searchOrigin}%`);
+      }
+      if (searchDest) {
+        query = query.ilike('destination', `%${searchDest}%`);
+      }
+
+      const { data, error } = await query;
+      
+      if (error) throw error;
+      setRides(data || []);
+    } catch (error) {
+      console.error('Error fetching rides:', error);
+      toast.error('Failed to fetch rides');
+    } finally {
+      setLoading(false);
+      setSearching(false);
+    }
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    fetchRides(origin, destination);
+  };
+
+  const handleAISearch = async () => {
+    if (!aiPrompt.trim()) return;
+    
+    setAiLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('ai-autofill', {
+        body: { prompt: aiPrompt, type: 'ride_search' }
+      });
+
+      if (error) throw error;
+
+      if (data.success && data.data) {
+        const { origin: aiOrigin, destination: aiDest } = data.data;
+        setOrigin(aiOrigin || "");
+        setDestination(aiDest || "");
+        fetchRides(aiOrigin, aiDest);
+        toast.success('Search criteria extracted!');
+      } else {
+        toast.error('Could not understand the search query');
+      }
+    } catch (error) {
+      console.error('AI search error:', error);
+      toast.error('AI search failed. Try manual search.');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const handleBookRide = async (rideId: string, pricePerSeat: number) => {
+    try {
+      const { error } = await supabase
+        .from('bookings')
+        .insert({
+          ride_id: rideId,
+          passenger_id: user?.id,
+          seats_booked: 1,
+          total_price: pricePerSeat,
+          status: 'confirmed'
+        });
+
+      if (error) throw error;
+      
+      toast.success('Ride booked successfully!');
+      fetchRides(origin, destination);
+    } catch (error: any) {
+      if (error.code === '23505') {
+        toast.error('You already booked this ride');
+      } else {
+        toast.error('Failed to book ride');
+      }
+    }
+  };
+
+  if (loading) {
+    return (
+      <DashboardLayout type="rider">
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  return (
+    <DashboardLayout type="rider">
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-display font-bold mb-2">Find a Ride</h1>
+          <p className="text-muted-foreground">
+            Search for available rides or use AI to find what you need.
+          </p>
+        </div>
+
+        {/* AI Search */}
+        <Card className="glass-strong animated-border">
+          <CardContent className="p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <Sparkles className="w-5 h-5 text-primary" />
+              <Label className="text-base font-display font-semibold">AI-Powered Search</Label>
+            </div>
+            <div className="flex gap-3">
+              <Input
+                placeholder='Try "I need a ride from Boston to NYC this weekend"'
+                value={aiPrompt}
+                onChange={(e) => setAiPrompt(e.target.value)}
+                className="flex-1"
+              />
+              <Button onClick={handleAISearch} disabled={aiLoading || !aiPrompt.trim()}>
+                {aiLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                Search
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Manual Search */}
+        <Card className="glass">
+          <CardContent className="p-6">
+            <form onSubmit={handleSearch} className="space-y-4">
+              <div className="flex items-center gap-2 mb-4">
+                <Filter className="w-5 h-5 text-muted-foreground" />
+                <Label className="text-base font-display font-semibold">Manual Search</Label>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="origin">From</Label>
+                  <div className="relative">
+                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="origin"
+                      placeholder="Starting location"
+                      value={origin}
+                      onChange={(e) => setOrigin(e.target.value)}
+                      className="pl-10"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="destination">To</Label>
+                  <div className="relative">
+                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="destination"
+                      placeholder="Destination"
+                      value={destination}
+                      onChange={(e) => setDestination(e.target.value)}
+                      className="pl-10"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <Button type="submit" disabled={searching}>
+                  {searching ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Search className="w-4 h-4 mr-2" />}
+                  Search Rides
+                </Button>
+                <Button 
+                  type="button" 
+                  variant="ghost" 
+                  onClick={() => {
+                    setOrigin("");
+                    setDestination("");
+                    fetchRides();
+                  }}
+                >
+                  Clear
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+
+        {/* Results */}
+        <div>
+          <h2 className="text-xl font-display font-semibold mb-4">
+            {rides.length} Ride{rides.length !== 1 ? 's' : ''} Available
+          </h2>
+          
+          {rides.length === 0 ? (
+            <Card className="glass">
+              <CardContent className="flex flex-col items-center justify-center py-12">
+                <MapPin className="w-12 h-12 text-muted-foreground mb-4" />
+                <p className="text-muted-foreground mb-2">No rides found</p>
+                <p className="text-sm text-muted-foreground">
+                  Try adjusting your search or create an alert
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-4">
+              {rides.map((ride) => (
+                <RideCard 
+                  key={ride.id} 
+                  ride={ride}
+                  onBook={() => handleBookRide(ride.id, ride.price_per_seat)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+};
+
+export default SearchRides;
