@@ -12,24 +12,75 @@ import {
   Sparkles, 
   MapPin,
   Loader2,
-  Filter
+  Filter,
+  SlidersHorizontal,
+  X
 } from "lucide-react";
 import { toast } from "sonner";
+import { RideFilters } from "@/components/rides/RideFilters";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 const SearchRides = () => {
   const { user } = useAuth();
   const [rides, setRides] = useState<any[]>([]);
+  const [filteredRides, setFilteredRides] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
   const [aiPrompt, setAiPrompt] = useState("");
+  
+  const [filters, setFilters] = useState({
+    vehicleType: 'any',
+    genderPreference: 'any',
+    maxPrice: 200,
+    amenities: [] as string[]
+  });
 
   useEffect(() => {
     fetchRides();
   }, []);
+
+  // Apply filters whenever rides or filters change
+  useEffect(() => {
+    applyFilters();
+  }, [rides, filters]);
+
+  const applyFilters = () => {
+    let result = [...rides];
+    
+    // Filter by vehicle type
+    if (filters.vehicleType !== 'any') {
+      result = result.filter(r => r.vehicle_type === filters.vehicleType);
+    }
+    
+    // Filter by gender preference
+    if (filters.genderPreference !== 'any') {
+      result = result.filter(r => !r.gender_preference || r.gender_preference === 'any' || r.gender_preference === filters.genderPreference);
+    }
+    
+    // Filter by max price
+    result = result.filter(r => r.price_per_seat <= filters.maxPrice);
+    
+    // Filter by amenities
+    if (filters.amenities.length > 0) {
+      result = result.filter(r => {
+        if (!r.amenities) return false;
+        return filters.amenities.every(a => r.amenities.includes(a));
+      });
+    }
+    
+    setFilteredRides(result);
+  };
 
   const fetchRides = async (searchOrigin?: string, searchDest?: string) => {
     setSearching(true);
@@ -38,7 +89,7 @@ const SearchRides = () => {
         .from('rides')
         .select(`
           *,
-          driver:profiles!rides_driver_id_fkey(full_name, instagram_handle)
+          driver:profiles!rides_driver_id_fkey(full_name, instagram_handle, avatar_url)
         `)
         .eq('status', 'scheduled')
         .gt('available_seats', 0)
@@ -63,6 +114,20 @@ const SearchRides = () => {
       setLoading(false);
       setSearching(false);
     }
+  };
+
+  const hasActiveFilters = filters.vehicleType !== 'any' || 
+    filters.genderPreference !== 'any' || 
+    filters.maxPrice < 200 || 
+    filters.amenities.length > 0;
+
+  const clearFilters = () => {
+    setFilters({
+      vehicleType: 'any',
+      genderPreference: 'any',
+      maxPrice: 200,
+      amenities: []
+    });
   };
 
   const handleSearch = (e: React.FormEvent) => {
@@ -206,16 +271,47 @@ const SearchRides = () => {
                   {searching ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Search className="w-4 h-4 mr-2" />}
                   Search Rides
                 </Button>
+                
+                {/* Filters Button */}
+                <Sheet open={showFilters} onOpenChange={setShowFilters}>
+                  <SheetTrigger asChild>
+                    <Button type="button" variant="outline" className="gap-2">
+                      <SlidersHorizontal className="w-4 h-4" />
+                      Filters
+                      {hasActiveFilters && (
+                        <span className="w-2 h-2 rounded-full bg-primary" />
+                      )}
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent>
+                    <SheetHeader>
+                      <SheetTitle className="flex items-center justify-between">
+                        Ride Filters
+                        {hasActiveFilters && (
+                          <Button variant="ghost" size="sm" onClick={clearFilters}>
+                            <X className="w-4 h-4 mr-1" />
+                            Clear
+                          </Button>
+                        )}
+                      </SheetTitle>
+                    </SheetHeader>
+                    <div className="mt-6">
+                      <RideFilters filters={filters} onFiltersChange={setFilters} />
+                    </div>
+                  </SheetContent>
+                </Sheet>
+
                 <Button 
                   type="button" 
                   variant="ghost" 
                   onClick={() => {
                     setOrigin("");
                     setDestination("");
+                    clearFilters();
                     fetchRides();
                   }}
                 >
-                  Clear
+                  Clear All
                 </Button>
               </div>
             </form>
@@ -225,10 +321,11 @@ const SearchRides = () => {
         {/* Results */}
         <div>
           <h2 className="text-xl font-display font-semibold mb-4">
-            {rides.length} Ride{rides.length !== 1 ? 's' : ''} Available
+            {filteredRides.length} Ride{filteredRides.length !== 1 ? 's' : ''} Available
+            {hasActiveFilters && <span className="text-sm text-muted-foreground ml-2">(filtered)</span>}
           </h2>
           
-          {rides.length === 0 ? (
+          {filteredRides.length === 0 ? (
             <Card className="glass">
               <CardContent className="flex flex-col items-center justify-center py-12">
                 <MapPin className="w-12 h-12 text-muted-foreground mb-4" />
@@ -240,7 +337,7 @@ const SearchRides = () => {
             </Card>
           ) : (
             <div className="space-y-4">
-              {rides.map((ride) => (
+              {filteredRides.map((ride) => (
                 <RideCard 
                   key={ride.id} 
                   ride={ride}
