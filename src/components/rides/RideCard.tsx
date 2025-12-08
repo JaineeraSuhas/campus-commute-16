@@ -1,0 +1,162 @@
+import { format } from "date-fns";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { 
+  MapPin, 
+  Calendar, 
+  Clock, 
+  DollarSign, 
+  Users, 
+  Instagram,
+  ArrowRight
+} from "lucide-react";
+
+interface RideCardProps {
+  ride: {
+    id: string;
+    origin: string;
+    destination: string;
+    origin_college?: string;
+    destination_college?: string;
+    departure_time: string;
+    price_per_seat: number;
+    available_seats: number;
+    total_seats: number;
+    details?: string;
+    driver?: {
+      full_name?: string;
+      instagram_handle?: string;
+    };
+  };
+  onBook?: () => void;
+  onView?: () => void;
+  showBookButton?: boolean;
+  showDriverInfo?: boolean;
+}
+
+const RideCard = ({ 
+  ride, 
+  onBook, 
+  onView,
+  showBookButton = true,
+  showDriverInfo = true 
+}: RideCardProps) => {
+  const departureDate = new Date(ride.departure_time);
+  
+  return (
+    <Card className="glass-strong card-hover overflow-hidden">
+      <CardContent className="p-0">
+        {/* Route Header */}
+        <div className="p-4 border-b border-border">
+          <div className="flex items-center gap-3">
+            <div className="flex-1">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
+                <MapPin className="w-4 h-4 text-primary" />
+                <span>{ride.origin_college || ride.origin}</span>
+              </div>
+              <p className="font-display font-semibold">{ride.origin}</p>
+            </div>
+            
+            <ArrowRight className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+            
+            <div className="flex-1 text-right">
+              <div className="flex items-center justify-end gap-2 text-sm text-muted-foreground mb-1">
+                <span>{ride.destination_college || ride.destination}</span>
+                <MapPin className="w-4 h-4 text-primary" />
+              </div>
+              <p className="font-display font-semibold">{ride.destination}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Details */}
+        <div className="p-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Calendar className="w-4 h-4 text-primary" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Date</p>
+              <p className="text-sm font-medium">{format(departureDate, "MMM d")}</p>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Clock className="w-4 h-4 text-primary" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Time</p>
+              <p className="text-sm font-medium">{format(departureDate, "h:mm a")}</p>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+              <DollarSign className="w-4 h-4 text-primary" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Per Seat</p>
+              <p className="text-sm font-medium">${ride.price_per_seat}</p>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Users className="w-4 h-4 text-primary" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Seats</p>
+              <p className="text-sm font-medium">{ride.available_seats}/{ride.total_seats}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        {(showDriverInfo || showBookButton) && (
+          <div className="p-4 border-t border-border flex items-center justify-between gap-4">
+            {showDriverInfo && ride.driver && (
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
+                  <Users className="w-5 h-5 text-muted-foreground" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium">{ride.driver.full_name || "Driver"}</p>
+                  {ride.driver.instagram_handle && (
+                    <a 
+                      href={`https://instagram.com/${ride.driver.instagram_handle}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1 text-xs text-primary hover:underline"
+                    >
+                      <Instagram className="w-3 h-3" />
+                      @{ride.driver.instagram_handle}
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+            
+            <div className="flex gap-2 ml-auto">
+              {onView && (
+                <Button variant="ghost" size="sm" onClick={onView}>
+                  View Details
+                </Button>
+              )}
+              {showBookButton && onBook && ride.available_seats > 0 && (
+                <Button size="sm" onClick={onBook}>
+                  Book Seat
+                </Button>
+              )}
+              {ride.available_seats === 0 && (
+                <span className="text-sm text-muted-foreground">Full</span>
+              )}
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
+export default RideCard;
