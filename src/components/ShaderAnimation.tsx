@@ -9,6 +9,7 @@ export function ShaderAnimation({ className, ...props }: ShaderAnimationProps) {
   const { theme } = useTheme();
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const mouseRef = useRef({ x: 0, y: 0 });
   const sceneRef = useRef<{
     scene: THREE.Scene;
     camera: THREE.PerspectiveCamera;
@@ -21,21 +22,22 @@ export function ShaderAnimation({ className, ...props }: ShaderAnimationProps) {
   useEffect(() => {
     if (!containerRef.current) return;
 
-    const SEPARATION = 150;
-    const AMOUNTX = 40;
-    const AMOUNTY = 60;
+    const SEPARATION = 80;
+    const AMOUNTX = 80;
+    const AMOUNTY = 80;
 
     // Scene setup
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0x000000, 2000, 10000);
+    scene.fog = new THREE.Fog(0x000000, 1000, 8000);
 
     const camera = new THREE.PerspectiveCamera(
-      60,
+      75,
       window.innerWidth / window.innerHeight,
       1,
       10000,
     );
-    camera.position.set(0, 355, 1220);
+    camera.position.set(0, 400, 1000);
+    camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
@@ -43,14 +45,14 @@ export function ShaderAnimation({ className, ...props }: ShaderAnimationProps) {
     });
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setClearColor(scene.fog.color, 0);
+    renderer.setClearColor(0x000000, 0);
 
     containerRef.current.appendChild(renderer.domElement);
 
     // Create particles
-    const particles: THREE.Points[] = [];
     const positions: number[] = [];
     const colors: number[] = [];
+    const originalPositions: number[] = [];
 
     // Create geometry for all particles
     const geometry = new THREE.BufferGeometry();
@@ -62,11 +64,13 @@ export function ShaderAnimation({ className, ...props }: ShaderAnimationProps) {
         const z = iy * SEPARATION - (AMOUNTY * SEPARATION) / 2;
 
         positions.push(x, y, z);
-        // Use light colors for dark theme (dashboard uses dark theme)
+        originalPositions.push(x, y, z);
+        
+        // Use light colors for visibility
         if (theme === 'dark') {
-          colors.push(200, 200, 200);
+          colors.push(0.8, 0.8, 0.8);
         } else {
-          colors.push(100, 100, 100);
+          colors.push(0.4, 0.4, 0.4);
         }
       }
     }
@@ -79,10 +83,10 @@ export function ShaderAnimation({ className, ...props }: ShaderAnimationProps) {
 
     // Create material
     const material = new THREE.PointsMaterial({
-      size: 8,
+      size: 6,
       vertexColors: true,
       transparent: true,
-      opacity: 0.6,
+      opacity: 0.7,
       sizeAttenuation: true,
     });
 
@@ -93,22 +97,49 @@ export function ShaderAnimation({ className, ...props }: ShaderAnimationProps) {
     let count = 0;
     let animationId: number;
 
+    // Mouse interaction handler
+    const handleMouseMove = (event: MouseEvent) => {
+      mouseRef.current.x = (event.clientX / window.innerWidth) * 2 - 1;
+      mouseRef.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+
     // Animation function
     const animate = () => {
       animationId = requestAnimationFrame(animate);
 
       const positionAttribute = geometry.attributes.position;
-      const positions = positionAttribute.array as Float32Array;
+      const posArray = positionAttribute.array as Float32Array;
+
+      const mouseX = mouseRef.current.x * (AMOUNTX * SEPARATION) / 2;
+      const mouseZ = mouseRef.current.y * (AMOUNTY * SEPARATION) / 2;
 
       let i = 0;
       for (let ix = 0; ix < AMOUNTX; ix++) {
         for (let iy = 0; iy < AMOUNTY; iy++) {
           const index = i * 3;
 
-          // Animate Y position with sine waves
-          positions[index + 1] =
-            Math.sin((ix + count) * 0.3) * 50 +
-            Math.sin((iy + count) * 0.5) * 50;
+          const originalX = originalPositions[index];
+          const originalZ = originalPositions[index + 2];
+
+          // Calculate distance from mouse
+          const dx = originalX - mouseX;
+          const dz = originalZ - mouseZ;
+          const distance = Math.sqrt(dx * dx + dz * dz);
+          const maxDistance = 400;
+
+          // Mouse repulsion effect
+          let mouseInfluence = 0;
+          if (distance < maxDistance) {
+            mouseInfluence = (1 - distance / maxDistance) * 80;
+          }
+
+          // Animate Y position with sine waves + mouse interaction
+          posArray[index + 1] =
+            Math.sin((ix + count) * 0.3) * 30 +
+            Math.sin((iy + count) * 0.5) * 30 +
+            mouseInfluence;
 
           i++;
         }
@@ -117,7 +148,7 @@ export function ShaderAnimation({ className, ...props }: ShaderAnimationProps) {
       positionAttribute.needsUpdate = true;
 
       renderer.render(scene, camera);
-      count += 0.1;
+      count += 0.08;
     };
 
     // Handle window resize
@@ -145,6 +176,7 @@ export function ShaderAnimation({ className, ...props }: ShaderAnimationProps) {
     // Cleanup function
     return () => {
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('mousemove', handleMouseMove);
 
       if (sceneRef.current) {
         cancelAnimationFrame(sceneRef.current.animationId);
