@@ -16,6 +16,9 @@ export type Database = {
     Tables: {
       bookings: {
         Row: {
+          cancellation_fee: number | null
+          cancellation_reason: string | null
+          cancelled_at: string | null
           created_at: string
           id: string
           passenger_id: string
@@ -26,6 +29,9 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          cancellation_fee?: number | null
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
           created_at?: string
           id?: string
           passenger_id: string
@@ -36,6 +42,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          cancellation_fee?: number | null
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
           created_at?: string
           id?: string
           passenger_id?: string
@@ -54,6 +63,57 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      driver_verifications: {
+        Row: {
+          id: string
+          license_plate: string | null
+          license_url: string | null
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          submitted_at: string
+          user_id: string
+          vehicle_color: string | null
+          vehicle_make: string | null
+          vehicle_model: string | null
+          vehicle_photo_url: string | null
+          vehicle_year: number | null
+        }
+        Insert: {
+          id?: string
+          license_plate?: string | null
+          license_url?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_at?: string
+          user_id: string
+          vehicle_color?: string | null
+          vehicle_make?: string | null
+          vehicle_model?: string | null
+          vehicle_photo_url?: string | null
+          vehicle_year?: number | null
+        }
+        Update: {
+          id?: string
+          license_plate?: string | null
+          license_url?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_at?: string
+          user_id?: string
+          vehicle_color?: string | null
+          vehicle_make?: string | null
+          vehicle_model?: string | null
+          vehicle_photo_url?: string | null
+          vehicle_year?: number | null
+        }
+        Relationships: []
       }
       messages: {
         Row: {
@@ -135,6 +195,8 @@ export type Database = {
           college: string | null
           created_at: string
           email: string | null
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
           full_name: string | null
           id: string
           instagram_handle: string | null
@@ -147,6 +209,8 @@ export type Database = {
           college?: string | null
           created_at?: string
           email?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
           full_name?: string | null
           id: string
           instagram_handle?: string | null
@@ -159,6 +223,8 @@ export type Database = {
           college?: string | null
           created_at?: string
           email?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
           full_name?: string | null
           id?: string
           instagram_handle?: string | null
@@ -243,6 +309,7 @@ export type Database = {
       }
       rides: {
         Row: {
+          amenities: string[] | null
           available_seats: number
           created_at: string
           departure_time: string
@@ -250,16 +317,23 @@ export type Database = {
           destination_college: string | null
           details: string | null
           driver_id: string
+          gender_preference: string | null
           id: string
+          is_recurring: boolean | null
           origin: string
           origin_college: string | null
+          parent_ride_id: string | null
           price_per_seat: number
+          recurrence_end_date: string | null
+          recurrence_pattern: string | null
           status: Database["public"]["Enums"]["ride_status"]
           total_seats: number
           updated_at: string
           vehicle_info: string | null
+          vehicle_type: string | null
         }
         Insert: {
+          amenities?: string[] | null
           available_seats: number
           created_at?: string
           departure_time: string
@@ -267,16 +341,23 @@ export type Database = {
           destination_college?: string | null
           details?: string | null
           driver_id: string
+          gender_preference?: string | null
           id?: string
+          is_recurring?: boolean | null
           origin: string
           origin_college?: string | null
+          parent_ride_id?: string | null
           price_per_seat: number
+          recurrence_end_date?: string | null
+          recurrence_pattern?: string | null
           status?: Database["public"]["Enums"]["ride_status"]
           total_seats: number
           updated_at?: string
           vehicle_info?: string | null
+          vehicle_type?: string | null
         }
         Update: {
+          amenities?: string[] | null
           available_seats?: number
           created_at?: string
           departure_time?: string
@@ -284,16 +365,74 @@ export type Database = {
           destination_college?: string | null
           details?: string | null
           driver_id?: string
+          gender_preference?: string | null
           id?: string
+          is_recurring?: boolean | null
           origin?: string
           origin_college?: string | null
+          parent_ride_id?: string | null
           price_per_seat?: number
+          recurrence_end_date?: string | null
+          recurrence_pattern?: string | null
           status?: Database["public"]["Enums"]["ride_status"]
           total_seats?: number
           updated_at?: string
           vehicle_info?: string | null
+          vehicle_type?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "rides_parent_ride_id_fkey"
+            columns: ["parent_ride_id"]
+            isOneToOne: false
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sos_alerts: {
+        Row: {
+          created_at: string
+          id: string
+          latitude: number | null
+          longitude: number | null
+          message: string | null
+          resolved_at: string | null
+          ride_id: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          message?: string | null
+          resolved_at?: string | null
+          ride_id?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          message?: string | null
+          resolved_at?: string | null
+          ride_id?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sos_alerts_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
