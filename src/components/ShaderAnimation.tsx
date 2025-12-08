@@ -9,7 +9,7 @@ export function ShaderAnimation({ className, ...props }: ShaderAnimationProps) {
   const { theme } = useTheme();
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const mouseRef = useRef({ x: 0, y: 0 });
+  const mouseRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
   const sceneRef = useRef<{
     scene: THREE.Scene;
     camera: THREE.PerspectiveCamera;
@@ -53,6 +53,7 @@ export function ShaderAnimation({ className, ...props }: ShaderAnimationProps) {
     const positions: number[] = [];
     const colors: number[] = [];
     const originalPositions: number[] = [];
+    const currentHeights: number[] = [];
 
     // Create geometry for all particles
     const geometry = new THREE.BufferGeometry();
@@ -65,13 +66,10 @@ export function ShaderAnimation({ className, ...props }: ShaderAnimationProps) {
 
         positions.push(x, y, z);
         originalPositions.push(x, y, z);
+        currentHeights.push(0);
         
-        // Use light colors for visibility
-        if (theme === 'dark') {
-          colors.push(0.8, 0.8, 0.8);
-        } else {
-          colors.push(0.4, 0.4, 0.4);
-        }
+        // Base colors
+        colors.push(0.5, 0.5, 0.5);
       }
     }
 
@@ -86,7 +84,7 @@ export function ShaderAnimation({ className, ...props }: ShaderAnimationProps) {
       size: 6,
       vertexColors: true,
       transparent: true,
-      opacity: 0.7,
+      opacity: 0.8,
       sizeAttenuation: true,
     });
 
@@ -99,8 +97,8 @@ export function ShaderAnimation({ className, ...props }: ShaderAnimationProps) {
 
     // Mouse interaction handler
     const handleMouseMove = (event: MouseEvent) => {
-      mouseRef.current.x = (event.clientX / window.innerWidth) * 2 - 1;
-      mouseRef.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
+      mouseRef.current.targetX = (event.clientX / window.innerWidth) * 2 - 1;
+      mouseRef.current.targetY = -(event.clientY / window.innerHeight) * 2 + 1;
     };
 
     window.addEventListener('mousemove', handleMouseMove);
@@ -109,8 +107,15 @@ export function ShaderAnimation({ className, ...props }: ShaderAnimationProps) {
     const animate = () => {
       animationId = requestAnimationFrame(animate);
 
+      // Smooth mouse following with lerp
+      const lerpFactor = 0.08;
+      mouseRef.current.x += (mouseRef.current.targetX - mouseRef.current.x) * lerpFactor;
+      mouseRef.current.y += (mouseRef.current.targetY - mouseRef.current.y) * lerpFactor;
+
       const positionAttribute = geometry.attributes.position;
+      const colorAttribute = geometry.attributes.color;
       const posArray = positionAttribute.array as Float32Array;
+      const colorArray = colorAttribute.array as Float32Array;
 
       const mouseX = mouseRef.current.x * (AMOUNTX * SEPARATION) / 2;
       const mouseZ = mouseRef.current.y * (AMOUNTY * SEPARATION) / 2;
@@ -127,28 +132,43 @@ export function ShaderAnimation({ className, ...props }: ShaderAnimationProps) {
           const dx = originalX - mouseX;
           const dz = originalZ - mouseZ;
           const distance = Math.sqrt(dx * dx + dz * dz);
-          const maxDistance = 400;
+          const maxDistance = 500;
 
-          // Mouse repulsion effect
-          let mouseInfluence = 0;
+          // Target height based on mouse proximity
+          let targetHeight = 0;
           if (distance < maxDistance) {
-            mouseInfluence = (1 - distance / maxDistance) * 80;
+            targetHeight = (1 - distance / maxDistance) * 120;
           }
 
-          // Animate Y position with sine waves + mouse interaction
-          posArray[index + 1] =
-            Math.sin((ix + count) * 0.3) * 30 +
-            Math.sin((iy + count) * 0.5) * 30 +
-            mouseInfluence;
+          // Base wave animation
+          const waveHeight =
+            Math.sin((ix + count) * 0.3) * 25 +
+            Math.sin((iy + count) * 0.5) * 25;
+
+          // Smooth height transition (trailing effect)
+          const heightLerpFactor = 0.12;
+          currentHeights[i] += (targetHeight + waveHeight - currentHeights[i]) * heightLerpFactor;
+
+          posArray[index + 1] = currentHeights[i];
+
+          // Color gradient based on distance from mouse
+          const colorIntensity = Math.max(0, 1 - distance / maxDistance);
+          const baseColor = theme === 'dark' ? 0.4 : 0.3;
+          
+          // Gradient from base gray to cyan/purple based on proximity
+          colorArray[index] = baseColor + colorIntensity * 0.2; // R - slight increase
+          colorArray[index + 1] = baseColor + colorIntensity * 0.6; // G - cyan tint
+          colorArray[index + 2] = baseColor + colorIntensity * 0.8; // B - blue/purple
 
           i++;
         }
       }
 
       positionAttribute.needsUpdate = true;
+      colorAttribute.needsUpdate = true;
 
       renderer.render(scene, camera);
-      count += 0.08;
+      count += 0.06;
     };
 
     // Handle window resize
