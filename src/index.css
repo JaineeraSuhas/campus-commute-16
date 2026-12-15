@@ -118,16 +118,12 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Surfaces: flat, bordered, lightly translucent so the hero motion still shows through where it is meant to */
 .glass {
-  background: hsl(var(--card) / 0.86);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: hsl(var(--card));
   border: 1px solid hsl(var(--border));
 }
 
 .glass-strong {
-  background: hsl(var(--card) / 0.94);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: hsl(var(--card));
   border: 1px solid hsl(0 0% 22%);
 }
 
@@ -232,4 +228,15 @@ h1, h2, h3, h4, h5, h6 {
 .card-hover:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-elevated);
+}
+
+
+/* Page titles inside the panels get a halo in the page colour, so the pulsing grid never crowds the letters. */
+[data-panel] main h1,
+[data-panel] main h1 + p {
+  text-shadow:
+    0 0 6px hsl(var(--background)),
+    0 0 14px hsl(var(--background)),
+    0 0 30px hsl(var(--background)),
+    0 0 52px hsl(var(--background));
 }
