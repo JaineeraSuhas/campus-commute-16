@@ -1,126 +1,88 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// Sends one notification email. Called only by the database (pg_net) with a shared secret,
+// never by browsers. Required secrets: WEBHOOK_SECRET, RESEND_API_KEY, EMAIL_FROM.
+// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.87.0";
 
-const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+const escapeHtml = (value: unknown) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+// Constant-time string comparison so the secret cannot be guessed byte by byte.
+const safeEqual = (a: string, b: string) => {
+  const enc = new TextEncoder();
+  const x = enc.encode(a);
+  const y = enc.encode(b);
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return diff === 0;
 };
 
-interface NotificationEmailRequest {
-  user_id: string;
-  title: string;
-  message: string;
-  type: string;
-}
+const EMOJI: Record<string, string> = {
+  booking: "🎫",
+  ride_match: "🚗",
+  cancellation: "❌",
+  sos: "🚨",
+};
 
-const handler = async (req: Request): Promise<Response> => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+  const expected = Deno.env.get("WEBHOOK_SECRET");
+  const provided = req.headers.get("x-webhook-secret") ?? "";
+  if (!expected || !safeEqual(provided, expected)) return json({ error: "Unauthorized" }, 401);
+
+  const resendKey = Deno.env.get("RESEND_API_KEY");
+  const from = Deno.env.get("EMAIL_FROM"); // e.g. "Humsafar <notify@yourdomain.com>"
+  if (!resendKey || !from) return json({ error: "Email is not configured" }, 503);
+
+  let payload: { user_id?: string; title?: string; message?: string; type?: string };
   try {
-    const { user_id, title, message, type }: NotificationEmailRequest = await req.json();
-    
-    console.log("Sending notification email:", { user_id, title, type });
-
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("email, full_name")
-      .eq("id", user_id)
-      .maybeSingle();
-
-    if (profileError) {
-      console.error("Error fetching profile:", profileError);
-      throw new Error("Failed to fetch user profile");
-    }
-
-    if (!profile?.email) {
-      console.log("No email found for user:", user_id);
-      return new Response(
-        JSON.stringify({ success: false, message: "No email found for user" }),
-        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
-
-    const getEmoji = (notifType: string) => {
-      switch (notifType) {
-        case "booking": return "🎫";
-        case "ride_match": return "🚗";
-        case "cancellation": return "❌";
-        default: return "📢";
-      }
-    };
-
-    // Use fetch to call Resend API directly
-    const emailResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: "Humsafar <onboarding@resend.dev>",
-        to: [profile.email],
-        subject: `${getEmoji(type)} ${title}`,
-        html: `
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <style>
-              body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; margin: 0; padding: 20px; }
-              .container { max-width: 500px; margin: 0 auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-              .header { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white; padding: 24px; text-align: center; }
-              .header h1 { margin: 0; font-size: 24px; }
-              .content { padding: 24px; }
-              .emoji { font-size: 48px; text-align: center; margin-bottom: 16px; }
-              .title { font-size: 20px; font-weight: 600; color: #1f2937; margin-bottom: 12px; }
-              .message { font-size: 16px; color: #4b5563; line-height: 1.6; }
-              .footer { padding: 16px 24px; background: #f9fafb; text-align: center; color: #9ca3af; font-size: 12px; }
-            </style>
-          </head>
-          <body>
-            <div class="container">
-              <div class="header">
-                <h1>Humsafar</h1>
-              </div>
-              <div class="content">
-                <div class="emoji">${getEmoji(type)}</div>
-                <div class="title">${title}</div>
-                <div class="message">
-                  Hi ${profile.full_name || "there"},<br><br>
-                  ${message}
-                </div>
-              </div>
-              <div class="footer">
-                © Humsafar - College Carpooling
-              </div>
-            </div>
-          </body>
-          </html>
-        `,
-      }),
-    });
-
-    const emailResult = await emailResponse.json();
-    console.log("Email sent:", emailResult);
-
-    return new Response(JSON.stringify({ success: true, emailResult }), {
-      status: 200,
-      headers: { "Content-Type": "application/json", ...corsHeaders },
-    });
-  } catch (error: any) {
-    console.error("Error in send-notification-email function:", error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
-    );
+    payload = await req.json();
+  } catch {
+    return json({ error: "Invalid JSON" }, 400);
   }
-};
+  const { user_id, title, message, type } = payload;
+  if (!user_id || !UUID.test(user_id) || !title || !message) return json({ error: "Missing fields" }, 400);
 
-serve(handler);
+  const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const [{ data: priv }, { data: profile }] = await Promise.all([
+    supabase.from("profile_private").select("email").eq("user_id", user_id).maybeSingle(),
+    supabase.from("profiles").select("full_name").eq("id", user_id).maybeSingle(),
+  ]);
+  if (!priv?.email) return json({ success: false, reason: "no_email" });
+
+  const emoji = EMOJI[type ?? ""] ?? "📢";
+  const name = escapeHtml(profile?.full_name || "there");
+  const safeTitle = escapeHtml(title);
+  const safeMessage = escapeHtml(message).replace(/\n/g, "<br>");
+
+  const html = `<!DOCTYPE html><html><body style="margin:0;padding:20px;background:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
+<div style="max-width:500px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden">
+<div style="background:#2563eb;color:#fff;padding:24px;text-align:center"><h1 style="margin:0;font-size:24px">Humsafar</h1></div>
+<div style="padding:24px"><div style="font-size:44px;text-align:center">${emoji}</div>
+<div style="font-size:20px;font-weight:600;color:#1f2937;margin:12px 0">${safeTitle}</div>
+<div style="font-size:16px;color:#4b5563;line-height:1.6">Hi ${name},<br><br>${safeMessage}</div></div>
+<div style="padding:16px 24px;background:#f9fafb;text-align:center;color:#9ca3af;font-size:12px">Humsafar: college carpooling</div>
+</div></body></html>`;
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from, to: [priv.email], subject: `${emoji} ${title}`.slice(0, 150), html }),
+  });
+
+  if (!res.ok) {
+    console.error("Resend rejected the email", res.status);
+    return json({ success: false, status: res.status }, 502);
+  }
+  return json({ success: true });
+});

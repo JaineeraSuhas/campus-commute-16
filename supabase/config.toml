@@ -3,5 +3,6 @@ project_id = "mmxofeeioetkfrxvcyqa"
 [functions.ai-autofill]
 verify_jwt = true
 
+# Called by the database with a shared secret (x-webhook-secret), not by browsers.
 [functions.send-notification-email]
 verify_jwt = false
