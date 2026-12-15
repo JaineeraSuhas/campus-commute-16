@@ -1,262 +1,253 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { Button } from "@/components/ui/button";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
-import { ShaderAnimation } from "@/components/ShaderAnimation";
-import { 
-  Car, 
-  Users, 
+import { RoleMark } from "@/components/RoleMark";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { PANEL_BACKGROUNDS, PANEL_BACKGROUND_OVERLAY } from "@/config/panelBackgrounds";
+import {
+  Car,
+  Users,
   Bell,
-  User, 
-  LogOut, 
-  Menu, 
-  X, 
-  Home,
+  User,
+  LogOut,
   PlusCircle,
   Search,
   History,
   Settings,
   Shield,
   LayoutDashboard,
-  Map
+  Map,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+type Role = "rider" | "driver" | "admin";
+
 interface DashboardLayoutProps {
   children: ReactNode;
-  type: "rider" | "driver" | "admin";
+  type: Role;
 }
+
+const NAV: Record<Role, { href: string; icon: typeof Car; label: string; short?: string }[]> = {
+  rider: [
+    { href: "/rider", icon: LayoutDashboard, label: "Home" },
+    { href: "/rider/search", icon: Search, label: "Find a ride", short: "Find" },
+    { href: "/map", icon: Map, label: "Map" },
+    { href: "/rider/bookings", icon: History, label: "My bookings", short: "Bookings" },
+    { href: "/rider/profile", icon: User, label: "Profile" },
+    { href: "/rider/alerts", icon: Bell, label: "Ride alerts" },
+  ],
+  driver: [
+    { href: "/driver", icon: LayoutDashboard, label: "Home" },
+    { href: "/driver/create", icon: PlusCircle, label: "Post a ride", short: "Post" },
+    { href: "/driver/rides", icon: Car, label: "My rides", short: "Rides" },
+    { href: "/driver/verification", icon: Shield, label: "Verification", short: "Verify" },
+    { href: "/driver/profile", icon: User, label: "Profile" },
+  ],
+  admin: [
+    { href: "/admin", icon: LayoutDashboard, label: "Overview" },
+    { href: "/admin/users", icon: Users, label: "Users" },
+    { href: "/admin/rides", icon: Car, label: "Rides" },
+    { href: "/admin/settings", icon: Settings, label: "Settings" },
+  ],
+};
+
+const ROLE_LABEL: Record<Role, string> = { rider: "Rider", driver: "Driver", admin: "Admin" };
 
 const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
   const { user, signOut, isAdmin } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Colour theme for this panel. Set on <html> so dialogs and toasts follow it too.
+  useEffect(() => {
+    document.documentElement.dataset.role = type;
+    return () => {
+      delete document.documentElement.dataset.role;
+    };
+  }, [type]);
 
   const handleSignOut = async () => {
     await signOut();
     navigate("/");
   };
 
-  const riderNav = [
-    { href: "/rider", icon: LayoutDashboard, label: "Dashboard" },
-    { href: "/rider/search", icon: Search, label: "Find Rides" },
-    { href: "/map", icon: Map, label: "Map View" },
-    { href: "/rider/alerts", icon: Bell, label: "My Alerts" },
-    { href: "/rider/bookings", icon: History, label: "My Bookings" },
-    { href: "/rider/profile", icon: User, label: "Profile" },
-  ];
-
-  const driverNav = [
-    { href: "/driver", icon: LayoutDashboard, label: "Dashboard" },
-    { href: "/driver/create", icon: PlusCircle, label: "Post Ride" },
-    { href: "/driver/rides", icon: Car, label: "My Rides" },
-    { href: "/driver/profile", icon: User, label: "Profile" },
-  ];
-
-  const adminNav = [
-    { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
-    { href: "/admin/users", icon: Users, label: "Users" },
-    { href: "/admin/rides", icon: Car, label: "All Rides" },
-    { href: "/admin/settings", icon: Settings, label: "Settings" },
-  ];
-
-  const navItems = type === "rider" ? riderNav : type === "driver" ? driverNav : adminNav;
-
-  const themeColors = {
-    rider: { accent: "blue", bg: "from-primary/5 to-transparent", border: "border-primary/20" },
-    driver: { accent: "emerald", bg: "from-primary/5 to-transparent", border: "border-primary/20" },
-    admin: { accent: "purple", bg: "from-primary/5 to-transparent", border: "border-primary/20" }
-  };
-
-  const theme = themeColors[type];
+  const items = NAV[type];
+  const bottomItems = items.slice(0, 5);
+  const overflowItems = items.slice(5);
+  const background = PANEL_BACKGROUNDS[type];
+  const initial = (user?.email ?? "?").charAt(0).toUpperCase();
+  const isActive = (href: string) =>
+    location.pathname === href || (href.split("/").length > 2 && location.pathname.startsWith(href));
 
   return (
-    <div className="min-h-screen relative">
-      <ShaderAnimation />
-      {/* Mobile Header - Glass morphism */}
-      <header className="lg:hidden fixed top-0 left-0 right-0 z-50 h-16 border-b border-border/50 glass-strong">
-        <div className="flex items-center justify-between h-full px-4">
-          <Link to="/" className="flex items-center gap-2">
-            <div className={cn(
-              "w-8 h-8 rounded-lg flex items-center justify-center",
-              "bg-primary"
-            )}>
-              {type === "rider" ? <Users className="w-5 h-5 text-primary-foreground" /> : 
-               type === "driver" ? <Car className="w-5 h-5 text-primary-foreground" /> : 
-               <Shield className="w-5 h-5 text-primary-foreground" />}
-            </div>
-            <span className="font-display font-bold capitalize">{type} Mode</span>
+    <div className="min-h-screen relative bg-background text-foreground">
+      {/* Background: your image if one is set in src/config/panelBackgrounds.ts, otherwise a soft tint of the role colour */}
+      <div className="fixed inset-0 -z-0 pointer-events-none" aria-hidden="true">
+        {background ? (
+          <>
+            <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${background})` }} />
+            <div className="absolute inset-0 bg-background" style={{ opacity: PANEL_BACKGROUND_OVERLAY }} />
+          </>
+        ) : (
+          <div
+            className="absolute inset-0"
+            style={{ background: "radial-gradient(900px 420px at 50% -80px, hsl(var(--primary) / 0.14), transparent 70%)" }}
+          />
+        )}
+      </div>
+
+      {/* Top bar */}
+      <header className="fixed top-0 inset-x-0 z-50 h-16 border-b border-border bg-background/85 backdrop-blur-md">
+        <div className="mx-auto max-w-6xl h-full px-4 flex items-center gap-4">
+          <Link to={`/${type}`} className="flex items-center gap-2.5 shrink-0">
+            <RoleMark role={type} size={32} />
+            <span className="font-display font-bold text-lg leading-none">Humsafar</span>
+            <span className="hidden sm:inline rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-primary">
+              {ROLE_LABEL[type]}
+            </span>
           </Link>
-          
-          <div className="flex items-center gap-2">
+
+          {/* Desktop navigation */}
+          <nav className="hidden lg:flex items-center gap-1 ml-6" aria-label={`${ROLE_LABEL[type]} navigation`}>
+            {bottomItems.map((item) => (
+              <Link
+                key={item.href}
+                to={item.href}
+                className={cn(
+                  "flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
+                  isActive(item.href)
+                    ? "bg-primary/15 text-primary"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                )}
+              >
+                <item.icon className="w-4 h-4" />
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="ml-auto flex items-center gap-2">
+            {type !== "admin" && (
+              <div className="hidden md:flex rounded-full bg-secondary p-1 text-sm font-medium">
+                <Link
+                  to="/rider"
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors",
+                    type === "rider" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Users className="w-4 h-4" /> Rider
+                </Link>
+                <Link
+                  to="/driver"
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors",
+                    type === "driver" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Car className="w-4 h-4" /> Driver
+                </Link>
+              </div>
+            )}
+
             <NotificationBell />
-            <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="p-2 hover:bg-secondary rounded-lg"
-            >
-              {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className="h-9 w-9 rounded-full bg-primary/15 text-primary font-semibold flex items-center justify-center hover:bg-primary/25 transition-colors"
+                  aria-label="Account menu"
+                >
+                  {initial}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60">
+                <DropdownMenuLabel className="font-normal">
+                  <p className="text-sm font-medium truncate">{user?.email}</p>
+                  <p className="text-xs text-primary">{ROLE_LABEL[type]} account</p>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {type !== "admin" && (
+                  <>
+                    <DropdownMenuItem asChild className="md:hidden">
+                      <Link to={type === "rider" ? "/driver" : "/rider"}>
+                        {type === "rider" ? <Car className="mr-2 h-4 w-4" /> : <Users className="mr-2 h-4 w-4" />}
+                        Switch to {type === "rider" ? "driver" : "rider"}
+                      </Link>
+                    </DropdownMenuItem>
+                    {overflowItems.map((item) => (
+                      <DropdownMenuItem key={item.href} asChild>
+                        <Link to={item.href}>
+                          <item.icon className="mr-2 h-4 w-4" />
+                          {item.label}
+                        </Link>
+                      </DropdownMenuItem>
+                    ))}
+                  </>
+                )}
+                {isAdmin && type !== "admin" && (
+                  <DropdownMenuItem asChild>
+                    <Link to="/admin">
+                      <Shield className="mr-2 h-4 w-4" />
+                      Admin panel
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                {isAdmin && type === "admin" && (
+                  <DropdownMenuItem asChild>
+                    <Link to="/rider">
+                      <Users className="mr-2 h-4 w-4" />
+                      Back to rider view
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </header>
 
-      {/* Sidebar - Glass morphism */}
-      <aside className={cn(
-        "fixed top-0 left-0 z-40 h-screen w-64 border-r border-border/50 glass-strong transition-transform duration-300 lg:translate-x-0",
-        sidebarOpen ? "translate-x-0" : "-translate-x-full"
-      )}>
-        <div className="flex flex-col h-full">
-          {/* Logo */}
-          <div className="h-16 flex items-center gap-2 px-4 border-b border-border/50">
-            <Link to="/" className="flex items-center gap-2">
-              <div className={cn(
-                "w-8 h-8 rounded-lg flex items-center justify-center",
-                "bg-primary"
-              )}>
-                {type === "rider" ? <Users className="w-5 h-5 text-primary-foreground" /> : 
-                 type === "driver" ? <Car className="w-5 h-5 text-primary-foreground" /> : 
-                 <Shield className="w-5 h-5 text-primary-foreground" />}
-              </div>
-              <div>
-                <span className="font-display font-bold text-sm">Humsafar</span>
-                <p className={cn(
-                  "text-xs capitalize",
-                  type === "rider" ? "text-primary" : type === "driver" ? "text-primary" : "text-primary"
-                )}>
-                  {type} Dashboard
-                </p>
-              </div>
-            </Link>
-          </div>
+      {/* Page content */}
+      <main className="relative z-10 mx-auto max-w-6xl px-4 pt-24 pb-28 lg:pb-12">{children}</main>
 
-          {/* Mode Switcher - Only show for rider/driver */}
-          {type !== "admin" && (
-            <div className="p-4 border-b border-border/50">
-              <div className="flex rounded-lg bg-background/30 backdrop-blur-sm p-1">
-                <Link 
-                  to="/rider"
-                  className={cn(
-                    "flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-sm font-medium transition-all",
-                    type === "rider" 
-                      ? "bg-primary text-primary-foreground" 
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  <Users className="w-4 h-4" />
-                  Rider
-                </Link>
-                <Link 
-                  to="/driver" 
-                  className={cn(
-                    "flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-sm font-medium transition-all",
-                    type === "driver" 
-                      ? "bg-primary text-primary-foreground" 
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  <Car className="w-4 h-4" />
-                  Driver
-                </Link>
-              </div>
-            </div>
-          )}
-
-          {/* Navigation */}
-          <nav className="flex-1 p-4 space-y-1">
-            {navItems.map((item) => {
-              const isActive = location.pathname === item.href;
-              const activeColor = type === "rider" ? "bg-primary/10 text-primary border-l-2 border-primary" : 
-                                  type === "driver" ? "bg-primary/10 text-primary border-l-2 border-primary" :
-                                  "bg-primary/10 text-primary border-l-2 border-primary";
-              return (
+      {/* Phone navigation: bottom tab bar */}
+      <nav
+        className="lg:hidden fixed bottom-0 inset-x-0 z-50 border-t border-border bg-background/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
+        aria-label={`${ROLE_LABEL[type]} navigation`}
+      >
+        <ul className="grid" style={{ gridTemplateColumns: `repeat(${bottomItems.length}, minmax(0, 1fr))` }}>
+          {bottomItems.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <li key={item.href}>
                 <Link
-                  key={item.href}
                   to={item.href}
-                  onClick={() => setSidebarOpen(false)}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
-                    isActive 
-                      ? activeColor
-                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    "flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors",
+                    active ? "text-primary" : "text-muted-foreground"
                   )}
                 >
-                  <item.icon className="w-5 h-5" />
-                  {item.label}
+                  <item.icon className={cn("w-5 h-5", active && "stroke-[2.4]")} />
+                  {item.short ?? item.label}
                 </Link>
-              );
-            })}
-            
-            {isAdmin && type !== "admin" && (
-              <>
-                <div className="pt-4 pb-2">
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider px-3">Admin</p>
-                </div>
-                <Link
-                  to="/admin"
-                  onClick={() => setSidebarOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-primary hover:bg-primary/10"
-                >
-                  <Shield className="w-5 h-5" />
-                  Admin Panel
-                </Link>
-              </>
-            )}
-          </nav>
-
-          {/* User */}
-          <div className="p-4 border-t border-border/50">
-            <div className="flex items-center gap-3 mb-3">
-              <div className={cn(
-                "w-10 h-10 rounded-full flex items-center justify-center",
-                type === "rider" ? "bg-primary/10" : type === "driver" ? "bg-primary/10" : "bg-primary/10"
-              )}>
-                <User className={cn(
-                  "w-5 h-5",
-                  type === "rider" ? "text-primary" : type === "driver" ? "text-primary" : "text-primary"
-                )} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{user?.email}</p>
-                <p className={cn(
-                  "text-xs capitalize",
-                  type === "rider" ? "text-primary" : type === "driver" ? "text-primary" : "text-primary"
-                )}>
-                  {type}
-                </p>
-              </div>
-            </div>
-            <Button 
-              variant="ghost" 
-              className="w-full justify-start gap-2 text-muted-foreground hover:text-destructive"
-              onClick={handleSignOut}
-            >
-              <LogOut className="w-4 h-4" />
-              Sign Out
-            </Button>
-          </div>
-        </div>
-      </aside>
-
-      {/* Overlay */}
-      {sidebarOpen && (
-        <div 
-          className="fixed inset-0 z-30 bg-background/50 backdrop-blur-sm lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* Main Content - Transparent to show shader */}
-      <main className="lg:pl-64 pt-16 lg:pt-0 min-h-screen relative z-10">
-        {/* Desktop notification bell */}
-        <div className="hidden lg:flex justify-end p-4 pb-0">
-          <NotificationBell />
-        </div>
-        <div className="p-4 lg:p-8 lg:pt-4">
-          {children}
-        </div>
-      </main>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </div>
   );
 };
