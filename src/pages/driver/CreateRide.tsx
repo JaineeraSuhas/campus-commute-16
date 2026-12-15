@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Sparkles, MapPin, Calendar, DollarSign, Users, Loader2 } from "lucide-react";
+import { Sparkles, MapPin, Calendar, IndianRupee, Users, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 const CreateRide = () => {
@@ -77,8 +77,8 @@ const CreateRide = () => {
       if (error) throw error;
       toast.success('Ride posted!');
       navigate('/driver');
-    } catch (error) {
-      toast.error('Failed to post ride');
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to post ride');
     } finally {
       setLoading(false);
     }
@@ -99,7 +99,7 @@ const CreateRide = () => {
           <CardContent>
             <div className="flex gap-3">
               <Input
-                placeholder='e.g. "Driving from MIT to NYU tomorrow at 9am, $30 per seat"'
+                placeholder='e.g. "Driving from RVCE to Manipal tomorrow at 9am, ₹150 per seat"'
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
               />
@@ -146,7 +146,7 @@ const CreateRide = () => {
                 <div className="space-y-2">
                   <Label>Price/Seat *</Label>
                   <div className="relative">
-                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input type="number" min="1" placeholder="25" value={form.price_per_seat} onChange={(e) => setForm({...form, price_per_seat: e.target.value})} className="pl-10" required />
                   </div>
                 </div>

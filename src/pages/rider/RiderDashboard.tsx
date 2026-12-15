@@ -94,28 +94,16 @@ const RiderDashboard = () => {
     }
   };
 
-  const handleBookRide = async (rideId: string, pricePerSeat: number) => {
+  const handleBookRide = async (rideId: string) => {
     try {
-      const { error } = await supabase
-        .from('bookings')
-        .insert({
-          ride_id: rideId,
-          passenger_id: user?.id,
-          seats_booked: 1,
-          total_price: pricePerSeat,
-          status: 'confirmed'
-        });
-
+      const { error } = await supabase.rpc('book_ride', { p_ride_id: rideId, p_seats: 1 });
       if (error) throw error;
-      
+
       toast.success('Ride booked successfully!');
       fetchData();
     } catch (error: any) {
-      if (error.code === '23505') {
-        toast.error('You already booked this ride');
-      } else {
-        toast.error('Failed to book ride');
-      }
+      toast.error(error?.message || 'Could not book this ride. Please try again.');
+      fetchData();
     }
   };
 
@@ -274,7 +262,7 @@ const RiderDashboard = () => {
                 <RideCard 
                   key={ride.id} 
                   ride={ride}
-                  onBook={() => handleBookRide(ride.id, ride.price_per_seat)}
+                  onBook={() => handleBookRide(ride.id)}
                 />
               ))}
             </div>

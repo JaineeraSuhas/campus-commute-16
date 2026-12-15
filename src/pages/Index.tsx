@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { ShaderBackground } from "@/components/ShaderBackground";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Car, Users, MapPin, DollarSign, Bell, Instagram, Clock, Shield, Star, Zap, CheckCircle, ArrowRight, Twitter } from "lucide-react";
+import { Car, Users, MapPin, IndianRupee, Bell, Instagram, Clock, Shield, Star, Zap, CheckCircle, ArrowRight, Twitter } from "lucide-react";
 const fadeInUp = {
   hidden: {
     opacity: 0,
@@ -140,7 +140,7 @@ const Index = () => {
           </div>
           <div className="hidden md:block">•</div>
           <div className="flex items-center gap-2">
-            <DollarSign className="w-4 h-4 text-primary" />
+            <IndianRupee className="w-4 h-4 text-primary" />
             <span>Split Costs</span>
           </div>
           <div className="hidden md:block">•</div>
@@ -226,7 +226,7 @@ const Index = () => {
             description: "Search rides between colleges with real-time availability",
             color: "text-blue-400"
           }, {
-            icon: DollarSign,
+            icon: IndianRupee,
             title: "Custom Pricing",
             description: "Set your own price per seat and split costs fairly",
             color: "text-green-400"
@@ -477,7 +477,7 @@ const Index = () => {
             title: "Student Verified",
             desc: "Only verified college students can use the platform"
           }, {
-            icon: DollarSign,
+            icon: IndianRupee,
             title: "Fair Pricing",
             desc: "Transparent cost splitting ensures everyone pays their share"
           }, {

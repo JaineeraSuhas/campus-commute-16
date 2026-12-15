@@ -123,7 +123,10 @@ const DriverVerification = () => {
         license_plate: form.license_plate,
         license_url: form.license_url,
         vehicle_photo_url: form.vehicle_photo_url || null,
-        status: 'pending'
+        status: 'pending',
+        rejection_reason: null,
+        reviewed_by: null,
+        reviewed_at: null,
       };
 
       let error;

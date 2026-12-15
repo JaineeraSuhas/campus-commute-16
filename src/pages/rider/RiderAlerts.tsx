@@ -182,7 +182,7 @@ const RiderAlerts = () => {
                   <Input
                     id="maxPrice"
                     type="number"
-                    placeholder="$"
+                    placeholder="₹"
                     value={maxPrice}
                     onChange={(e) => setMaxPrice(e.target.value)}
                   />

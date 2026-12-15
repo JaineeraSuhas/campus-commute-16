@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { formatPrice } from "@/lib/format";
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import DashboardLayout from '@/components/layout/DashboardLayout';
@@ -33,7 +34,7 @@ import {
   MapPin,
   Clock,
   Users,
-  DollarSign,
+  IndianRupee,
   Car,
   Edit,
   Trash2,
@@ -50,7 +51,6 @@ interface Booking {
   passenger: {
     full_name: string;
     instagram_handle: string;
-    email: string;
   };
 }
 
@@ -77,7 +77,7 @@ export default function DriverMyRides() {
   const [deletingRideId, setDeletingRideId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({
     price_per_seat: '',
-    available_seats: '',
+    total_seats: '',
     details: '',
   });
 
@@ -119,12 +119,12 @@ export default function DriverMyRides() {
             (ride.bookings || []).map(async (booking: any) => {
               const { data: profile } = await supabase
                 .from('profiles')
-                .select('full_name, instagram_handle, email')
+                .select('full_name, instagram_handle')
                 .eq('id', booking.passenger_id)
                 .single();
               return {
                 ...booking,
-                passenger: profile || { full_name: 'Unknown', instagram_handle: null, email: null },
+                passenger: profile || { full_name: 'Unknown', instagram_handle: null },
               };
             })
           );
@@ -140,7 +140,7 @@ export default function DriverMyRides() {
     setEditingRide(ride);
     setEditForm({
       price_per_seat: ride.price_per_seat.toString(),
-      available_seats: ride.available_seats.toString(),
+      total_seats: ride.total_seats.toString(),
       details: ride.details || '',
     });
   };
@@ -152,7 +152,7 @@ export default function DriverMyRides() {
       .from('rides')
       .update({
         price_per_seat: parseFloat(editForm.price_per_seat),
-        available_seats: parseInt(editForm.available_seats),
+        total_seats: parseInt(editForm.total_seats),
         details: editForm.details || null,
       })
       .eq('id', editingRide.id);
@@ -160,7 +160,7 @@ export default function DriverMyRides() {
     if (error) {
       toast({
         title: 'Error',
-        description: 'Failed to update ride',
+        description: error.message || 'Failed to update ride',
         variant: 'destructive',
       });
     } else {
@@ -210,21 +210,6 @@ export default function DriverMyRides() {
         variant: 'destructive',
       });
     } else {
-      // Create notifications for passengers to rate the ride
-      const ride = rides.find(r => r.id === rideId);
-      if (ride && ride.bookings) {
-        const confirmedBookings = ride.bookings.filter(b => b.status === 'confirmed');
-        for (const booking of confirmedBookings) {
-          await supabase.from('notifications').insert({
-            user_id: (booking as any).passenger_id || booking.passenger?.email,
-            title: 'Rate Your Ride',
-            message: `Your ride from ${ride.origin} to ${ride.destination} is complete! Please rate your experience.`,
-            type: 'rating',
-            related_ride_id: rideId,
-          });
-        }
-      }
-
       toast({
         title: 'Ride Completed',
         description: 'Passengers have been notified to rate their experience',
@@ -328,8 +313,8 @@ export default function DriverMyRides() {
                         <span>{format(new Date(ride.departure_time), 'MMM d, h:mm a')}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <DollarSign className="w-4 h-4 text-muted-foreground" />
-                        <span>${ride.price_per_seat}/seat</span>
+                        <IndianRupee className="w-4 h-4 text-muted-foreground" />
+                        <span>{formatPrice(ride.price_per_seat)}/seat</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <Users className="w-4 h-4 text-muted-foreground" />
@@ -412,7 +397,7 @@ export default function DriverMyRides() {
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div>
-                <Label htmlFor="price">Price per Seat ($)</Label>
+                <Label htmlFor="price">Price per Seat (₹)</Label>
                 <Input
                   id="price"
                   type="number"
@@ -421,12 +406,14 @@ export default function DriverMyRides() {
                 />
               </div>
               <div>
-                <Label htmlFor="seats">Available Seats</Label>
+                <Label htmlFor="seats">Total Seats</Label>
                 <Input
                   id="seats"
                   type="number"
-                  value={editForm.available_seats}
-                  onChange={(e) => setEditForm({ ...editForm, available_seats: e.target.value })}
+                  min={1}
+                  max={8}
+                  value={editForm.total_seats}
+                  onChange={(e) => setEditForm({ ...editForm, total_seats: e.target.value })}
                 />
               </div>
               <div>

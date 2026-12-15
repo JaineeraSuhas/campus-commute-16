@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { formatPrice } from "@/lib/format";
 import { Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,7 +16,7 @@ import {
   MapPin,
   Calendar,
   Users,
-  DollarSign,
+  IndianRupee,
   Loader2,
   ArrowRight,
   Filter
@@ -46,7 +47,7 @@ const AdminRides = () => {
     try {
       const { data } = await supabase
         .from('rides')
-        .select('*, driver:profiles!rides_driver_id_fkey(full_name, email), bookings(id)')
+        .select('*, driver:profiles!rides_driver_id_fkey(full_name), bookings(id)')
         .order('created_at', { ascending: false });
 
       setRides(data || []);
@@ -201,8 +202,8 @@ const AdminRides = () => {
                             {ride.bookings?.length || 0}/{ride.total_seats}
                           </span>
                           <span className="flex items-center gap-1 text-muted-foreground">
-                            <DollarSign className="w-4 h-4" />
-                            ${ride.price_per_seat}
+                            <IndianRupee className="w-4 h-4" />
+                            {formatPrice(ride.price_per_seat)}
                           </span>
                           <Badge className={getStatusColor(ride.status)}>
                             {ride.status.replace('_', ' ')}

@@ -74,18 +74,14 @@ const RiderBookings = () => {
 
   const handleCancelBooking = async (bookingId: string) => {
     try {
-      const { error } = await supabase
-        .from('bookings')
-        .update({ status: 'cancelled' })
-        .eq('id', bookingId);
-
+      const { error } = await supabase.rpc('cancel_booking', { p_booking_id: bookingId });
       if (error) throw error;
-      
+
       toast.success('Booking cancelled');
       fetchBookings();
-    } catch (error) {
-      console.error('Error cancelling booking:', error);
-      toast.error('Failed to cancel booking');
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to cancel booking');
+      fetchBookings();
     }
   };
 

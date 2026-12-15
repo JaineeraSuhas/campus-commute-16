@@ -13,7 +13,7 @@ import {
   ArrowLeft, 
   MapPin, 
   Clock, 
-  DollarSign, 
+  IndianRupee, 
   Users,
   Navigation,
   Loader2,
@@ -117,7 +117,7 @@ const FullMapView = () => {
           align-items: center;
           justify-content: center;
           cursor: pointer;
-        "><span style="color: white; font-weight: bold; font-size: 12px;">$${ride.price_per_seat}</span></div>`,
+        "><span style="color: white; font-weight: bold; font-size: 12px;">₹${ride.price_per_seat}</span></div>`,
         iconSize: [32, 32],
         iconAnchor: [16, 16],
       });
@@ -208,15 +208,7 @@ const FullMapView = () => {
     if (!selectedRide || !user) return;
 
     try {
-      const { error } = await supabase
-        .from('bookings')
-        .insert({
-          ride_id: selectedRide.id,
-          passenger_id: user.id,
-          seats_booked: 1,
-          total_price: selectedRide.price_per_seat,
-          status: 'confirmed'
-        });
+      const { error } = await supabase.rpc('book_ride', { p_ride_id: selectedRide.id, p_seats: 1 });
 
       if (error) throw error;
       
@@ -224,11 +216,8 @@ const FullMapView = () => {
       setSelectedRide(null);
       fetchRides();
     } catch (error: any) {
-      if (error.code === '23505') {
-        toast.error('You already booked this ride');
-      } else {
-        toast.error('Failed to book ride');
-      }
+      toast.error(error?.message || 'Could not book this ride. Please try again.');
+      fetchRides();
     }
   };
 
@@ -334,7 +323,7 @@ const FullMapView = () => {
                     <span>{format(new Date(selectedRide.departure_time), 'MMM d, h:mm a')}</span>
                   </div>
                   <div className="flex items-center gap-1.5 text-sm">
-                    <DollarSign className="w-4 h-4 text-primary" />
+                    <IndianRupee className="w-4 h-4 text-primary" />
                     <span className="font-semibold text-primary">${selectedRide.price_per_seat}</span>
                   </div>
                   <div className="flex items-center gap-1.5 text-sm">

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,6 +57,19 @@ const Auth = () => {
             }
           });
           setErrors(fieldErrors);
+          setLoading(false);
+          return;
+        }
+
+        const { data: setting } = await supabase
+          .from('app_settings')
+          .select('value')
+          .eq('key', 'allowed_email_domains')
+          .maybeSingle();
+        const allowed = Array.isArray(setting?.value) ? (setting!.value as string[]).map((d) => d.toLowerCase()) : [];
+        const domain = email.split('@')[1]?.toLowerCase() ?? '';
+        if (allowed.length > 0 && !allowed.some((d) => domain === d || domain.endsWith('.' + d))) {
+          setErrors({ email: `Please use your college email (${allowed.map((d) => '@' + d).join(', ')})` });
           setLoading(false);
           return;
         }

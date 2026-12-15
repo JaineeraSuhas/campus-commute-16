@@ -35,16 +35,19 @@ const Profile = () => {
 
   const fetchProfile = async () => {
     try {
-      const { data } = await supabase.from('profiles').select('*').eq('id', user?.id).single();
+      const [{ data }, { data: priv }] = await Promise.all([
+        supabase.from('profiles').select('full_name, instagram_handle, college, bio, avatar_url').eq('id', user?.id).single(),
+        supabase.from('profile_private').select('phone, emergency_contact_name, emergency_contact_phone').eq('user_id', user?.id).maybeSingle(),
+      ]);
       if (data) setProfile({
         full_name: data.full_name || "",
-        phone: data.phone || "",
+        phone: priv?.phone || "",
         instagram_handle: data.instagram_handle || "",
         college: data.college || "",
         bio: data.bio || "",
         avatar_url: data.avatar_url || "",
-        emergency_contact_name: data.emergency_contact_name || "",
-        emergency_contact_phone: data.emergency_contact_phone || ""
+        emergency_contact_name: priv?.emergency_contact_name || "",
+        emergency_contact_phone: priv?.emergency_contact_phone || ""
       });
     } catch (error) {
       console.error(error);
@@ -57,8 +60,16 @@ const Profile = () => {
     e.preventDefault();
     setSaving(true);
     try {
-      const { error } = await supabase.from('profiles').update(profile).eq('id', user?.id);
+      const { phone, emergency_contact_name, emergency_contact_phone, ...publicFields } = profile;
+      const { error } = await supabase.from('profiles').update(publicFields).eq('id', user?.id);
       if (error) throw error;
+      const { error: privError } = await supabase.from('profile_private').upsert({
+        user_id: user?.id,
+        phone: phone || null,
+        emergency_contact_name: emergency_contact_name || null,
+        emergency_contact_phone: emergency_contact_phone || null,
+      });
+      if (privError) throw privError;
       toast.success('Profile updated!');
     } catch (error) {
       toast.error('Failed to update profile');
