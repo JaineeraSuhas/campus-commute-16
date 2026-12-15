@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { formatPrice } from "@/lib/format";
 import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,7 @@ import {
   MapPin, 
   Calendar, 
   Clock, 
-  DollarSign, 
+  IndianRupee, 
   Users, 
   Instagram,
   ArrowRight,
@@ -105,11 +106,11 @@ const RideCard = ({
           
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-              <DollarSign className="w-4 h-4 text-primary" />
+              <IndianRupee className="w-4 h-4 text-primary" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Per Seat</p>
-              <p className="text-sm font-medium">${ride.price_per_seat}</p>
+              <p className="text-sm font-medium">{formatPrice(ride.price_per_seat)}</p>
             </div>
           </div>
           

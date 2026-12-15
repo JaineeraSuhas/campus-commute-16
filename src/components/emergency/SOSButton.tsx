@@ -45,7 +45,7 @@ export const SOSButton = ({ rideId }: SOSButtonProps) => {
           latitude = position.coords.latitude;
           longitude = position.coords.longitude;
         } catch (locError) {
-          console.log('Could not get location:', locError);
+          // Location is optional; the alert is still sent without it.
         }
       }
 
@@ -62,9 +62,17 @@ export const SOSButton = ({ rideId }: SOSButtonProps) => {
 
       if (error) throw error;
 
-      toast.success('SOS alert sent! Stay safe.', {
-        description: 'Your location has been shared with emergency contacts.',
-        duration: 10000
+      const { data: contact } = await supabase
+        .from('profile_private')
+        .select('emergency_contact_phone')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      const phone = contact?.emergency_contact_phone?.replace(/[^\d+]/g, '');
+
+      toast.success('SOS sent to the platform admins' + (rideId ? ' and your driver' : '') + '.', {
+        description: 'If you are in danger, call 112 now. This button does not call anyone for you.',
+        duration: 20000,
+        action: phone ? { label: 'Call emergency contact', onClick: () => { window.location.href = `tel:${phone}`; } } : undefined,
       });
       setDialogOpen(false);
     } catch (error) {

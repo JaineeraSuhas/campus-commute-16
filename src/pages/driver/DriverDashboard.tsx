@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { formatPrice } from "@/lib/format";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,7 +12,7 @@ import { format } from "date-fns";
 import { 
   PlusCircle, 
   Car, 
-  DollarSign, 
+  IndianRupee, 
   Users, 
   Loader2, 
   MapPin, 
@@ -152,11 +153,11 @@ const DriverDashboard = () => {
               <CardContent className="p-6 relative">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-muted-foreground">Total Earnings</p>
-                    <p className="text-3xl font-display font-bold text-teal-400">${stats.earnings}</p>
+                    <p className="text-sm text-muted-foreground">Expected Earnings</p>
+                    <p className="text-3xl font-display font-bold text-teal-400">{formatPrice(stats.earnings)}</p>
                   </div>
                   <div className="w-12 h-12 rounded-full bg-teal-500/10 flex items-center justify-center">
-                    <DollarSign className="w-6 h-6 text-teal-400" />
+                    <IndianRupee className="w-6 h-6 text-teal-400" />
                   </div>
                 </div>
               </CardContent>
@@ -276,7 +277,7 @@ const DriverDashboard = () => {
                                 <Calendar className="w-3 h-3" />
                                 {format(new Date(ride.departure_time), "MMM d, h:mm a")}
                               </span>
-                              <span>${ride.price_per_seat}/seat</span>
+                              <span>{formatPrice(ride.price_per_seat)}/seat</span>
                             </div>
                           </div>
                         </div>

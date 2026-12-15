@@ -2,7 +2,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
-import { Car, Users, DollarSign } from "lucide-react";
+import { Car, Users, IndianRupee } from "lucide-react";
 
 interface RideFiltersProps {
   filters: {
@@ -96,7 +96,7 @@ export const RideFilters = ({ filters, onFiltersChange }: RideFiltersProps) => {
       {/* Max Price */}
       <div className="space-y-3">
         <Label className="flex items-center gap-2">
-          <DollarSign className="w-4 h-4" />
+          <IndianRupee className="w-4 h-4" />
           Max Price: ${filters.maxPrice}
         </Label>
         <Slider

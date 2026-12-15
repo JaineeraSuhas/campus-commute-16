@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { 
   Users, 
   Car, 
-  DollarSign, 
+  IndianRupee, 
   TrendingUp,
   ArrowRight,
   Shield,

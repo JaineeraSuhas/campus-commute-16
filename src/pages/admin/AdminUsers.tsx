@@ -43,7 +43,7 @@ const AdminUsers = () => {
     try {
       const { data: profiles } = await supabase
         .from('profiles')
-        .select('*')
+        .select('*, profile_private(email, phone)')
         .order('created_at', { ascending: false });
 
       // Fetch user roles
@@ -51,8 +51,10 @@ const AdminUsers = () => {
         .from('user_roles')
         .select('user_id, role');
 
-      const usersWithRoles = profiles?.map(profile => ({
+      const usersWithRoles = profiles?.map((profile: any) => ({
         ...profile,
+        email: profile.profile_private?.email ?? null,
+        phone: profile.profile_private?.phone ?? null,
         role: roles?.find(r => r.user_id === profile.id)?.role || 'user'
       })) || [];
 
