@@ -111,7 +111,7 @@ const RiderDashboard = () => {
     return (
       <DashboardLayout type="rider">
         <div className="flex items-center justify-center h-64">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
       </DashboardLayout>
     );
@@ -128,17 +128,16 @@ const RiderDashboard = () => {
         >
           <div>
             <h1 className="text-3xl font-display font-bold mb-2 flex items-center gap-3">
-              <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
+              <span className="text-foreground">
                 Rider Dashboard
               </span>
-              <Sparkles className="w-6 h-6 text-blue-400" />
             </h1>
             <p className="text-muted-foreground">
               Find rides, track your bookings, and manage alerts.
             </p>
           </div>
           <Link to="/rider/search">
-            <Button className="bg-blue-500 hover:bg-blue-600 shadow-lg shadow-blue-500/25">
+            <Button>
               <Search className="w-4 h-4 mr-2" />
               Find a Ride
             </Button>
@@ -168,7 +167,7 @@ const RiderDashboard = () => {
                       <p className="font-display font-semibold">{action.title}</p>
                       <p className="text-sm text-muted-foreground">{action.desc}</p>
                     </div>
-                    <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
+                    <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
                   </CardContent>
                 </Card>
               </Link>
@@ -183,43 +182,43 @@ const RiderDashboard = () => {
           transition={{ delay: 0.3 }}
           className="grid grid-cols-1 sm:grid-cols-3 gap-4"
         >
-          <Card className="glass border-blue-500/20">
+          <Card className="glass border-primary/20">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">Total Rides</p>
-                  <p className="text-3xl font-display font-bold text-blue-400">{stats.totalRides}</p>
+                  <p className="text-3xl font-display font-bold text-primary">{stats.totalRides}</p>
                 </div>
-                <div className="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center">
-                  <Car className="w-6 h-6 text-blue-400" />
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Car className="w-6 h-6 text-primary" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="glass border-cyan-500/20">
+          <Card className="glass border-primary/20">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">Active Alerts</p>
-                  <p className="text-3xl font-display font-bold text-cyan-400">{stats.activeAlerts}</p>
+                  <p className="text-3xl font-display font-bold text-primary">{stats.activeAlerts}</p>
                 </div>
-                <div className="w-12 h-12 rounded-full bg-cyan-500/10 flex items-center justify-center">
-                  <Bell className="w-6 h-6 text-cyan-400" />
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Bell className="w-6 h-6 text-primary" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="glass border-indigo-500/20">
+          <Card className="glass border-primary/20">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">Upcoming</p>
-                  <p className="text-3xl font-display font-bold text-indigo-400">{stats.upcomingBookings}</p>
+                  <p className="text-3xl font-display font-bold text-primary">{stats.upcomingBookings}</p>
                 </div>
-                <div className="w-12 h-12 rounded-full bg-indigo-500/10 flex items-center justify-center">
-                  <TrendingUp className="w-6 h-6 text-indigo-400" />
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                  <TrendingUp className="w-6 h-6 text-primary" />
                 </div>
               </div>
             </CardContent>
@@ -235,7 +234,7 @@ const RiderDashboard = () => {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-display font-semibold">Available Rides</h2>
             <Link to="/rider/search">
-              <Button variant="ghost" size="sm" className="text-blue-400 hover:text-blue-300">
+              <Button variant="ghost" size="sm" className="text-primary hover:text-primary">
                 View All
                 <ArrowRight className="w-4 h-4 ml-1" />
               </Button>
@@ -243,14 +242,14 @@ const RiderDashboard = () => {
           </div>
           
           {upcomingRides.length === 0 ? (
-            <Card className="glass border-blue-500/20">
+            <Card className="glass border-primary/20">
               <CardContent className="flex flex-col items-center justify-center py-12">
-                <div className="w-16 h-16 rounded-full bg-blue-500/10 flex items-center justify-center mb-4">
-                  <MapPin className="w-8 h-8 text-blue-400" />
+                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                  <MapPin className="w-8 h-8 text-primary" />
                 </div>
                 <p className="text-muted-foreground mb-4">No rides available right now</p>
                 <Link to="/rider/alerts">
-                  <Button variant="outline" className="border-blue-500/30 hover:bg-blue-500/10">
+                  <Button variant="outline" className="border-primary/30 hover:bg-primary/10">
                     Create an Alert
                   </Button>
                 </Link>
@@ -279,7 +278,7 @@ const RiderDashboard = () => {
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-display font-semibold">Your Upcoming Rides</h2>
               <Link to="/rider/bookings">
-                <Button variant="ghost" size="sm" className="text-blue-400 hover:text-blue-300">
+                <Button variant="ghost" size="sm" className="text-primary hover:text-primary">
                   View All
                   <ArrowRight className="w-4 h-4 ml-1" />
                 </Button>

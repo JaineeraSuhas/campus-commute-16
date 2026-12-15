@@ -65,9 +65,9 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
   const navItems = type === "rider" ? riderNav : type === "driver" ? driverNav : adminNav;
 
   const themeColors = {
-    rider: { accent: "blue", bg: "from-blue-500/5 to-transparent", border: "border-blue-500/20" },
-    driver: { accent: "emerald", bg: "from-emerald-500/5 to-transparent", border: "border-emerald-500/20" },
-    admin: { accent: "purple", bg: "from-purple-500/5 to-transparent", border: "border-purple-500/20" }
+    rider: { accent: "blue", bg: "from-primary/5 to-transparent", border: "border-primary/20" },
+    driver: { accent: "emerald", bg: "from-primary/5 to-transparent", border: "border-primary/20" },
+    admin: { accent: "purple", bg: "from-primary/5 to-transparent", border: "border-primary/20" }
   };
 
   const theme = themeColors[type];
@@ -81,11 +81,11 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
           <Link to="/" className="flex items-center gap-2">
             <div className={cn(
               "w-8 h-8 rounded-lg flex items-center justify-center",
-              type === "rider" ? "bg-blue-500" : type === "driver" ? "bg-emerald-500" : "bg-purple-500"
+              "bg-primary"
             )}>
-              {type === "rider" ? <Users className="w-5 h-5 text-white" /> : 
-               type === "driver" ? <Car className="w-5 h-5 text-white" /> : 
-               <Shield className="w-5 h-5 text-white" />}
+              {type === "rider" ? <Users className="w-5 h-5 text-primary-foreground" /> : 
+               type === "driver" ? <Car className="w-5 h-5 text-primary-foreground" /> : 
+               <Shield className="w-5 h-5 text-primary-foreground" />}
             </div>
             <span className="font-display font-bold capitalize">{type} Mode</span>
           </Link>
@@ -113,17 +113,17 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
             <Link to="/" className="flex items-center gap-2">
               <div className={cn(
                 "w-8 h-8 rounded-lg flex items-center justify-center",
-                type === "rider" ? "bg-blue-500" : type === "driver" ? "bg-emerald-500" : "bg-purple-500"
+                "bg-primary"
               )}>
-                {type === "rider" ? <Users className="w-5 h-5 text-white" /> : 
-                 type === "driver" ? <Car className="w-5 h-5 text-white" /> : 
-                 <Shield className="w-5 h-5 text-white" />}
+                {type === "rider" ? <Users className="w-5 h-5 text-primary-foreground" /> : 
+                 type === "driver" ? <Car className="w-5 h-5 text-primary-foreground" /> : 
+                 <Shield className="w-5 h-5 text-primary-foreground" />}
               </div>
               <div>
                 <span className="font-display font-bold text-sm">Humsafar</span>
                 <p className={cn(
                   "text-xs capitalize",
-                  type === "rider" ? "text-blue-400" : type === "driver" ? "text-emerald-400" : "text-purple-400"
+                  type === "rider" ? "text-primary" : type === "driver" ? "text-primary" : "text-primary"
                 )}>
                   {type} Dashboard
                 </p>
@@ -140,7 +140,7 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
                   className={cn(
                     "flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-sm font-medium transition-all",
                     type === "rider" 
-                      ? "bg-blue-500 text-white shadow-lg shadow-blue-500/25" 
+                      ? "bg-primary text-primary-foreground" 
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -152,7 +152,7 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
                   className={cn(
                     "flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-sm font-medium transition-all",
                     type === "driver" 
-                      ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/25" 
+                      ? "bg-primary text-primary-foreground" 
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -167,9 +167,9 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
           <nav className="flex-1 p-4 space-y-1">
             {navItems.map((item) => {
               const isActive = location.pathname === item.href;
-              const activeColor = type === "rider" ? "bg-blue-500/10 text-blue-400 border-l-2 border-blue-500" : 
-                                  type === "driver" ? "bg-emerald-500/10 text-emerald-400 border-l-2 border-emerald-500" :
-                                  "bg-purple-500/10 text-purple-400 border-l-2 border-purple-500";
+              const activeColor = type === "rider" ? "bg-primary/10 text-primary border-l-2 border-primary" : 
+                                  type === "driver" ? "bg-primary/10 text-primary border-l-2 border-primary" :
+                                  "bg-primary/10 text-primary border-l-2 border-primary";
               return (
                 <Link
                   key={item.href}
@@ -196,7 +196,7 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
                 <Link
                   to="/admin"
                   onClick={() => setSidebarOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-purple-400 hover:bg-purple-500/10"
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-primary hover:bg-primary/10"
                 >
                   <Shield className="w-5 h-5" />
                   Admin Panel
@@ -210,18 +210,18 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
             <div className="flex items-center gap-3 mb-3">
               <div className={cn(
                 "w-10 h-10 rounded-full flex items-center justify-center",
-                type === "rider" ? "bg-blue-500/10" : type === "driver" ? "bg-emerald-500/10" : "bg-purple-500/10"
+                type === "rider" ? "bg-primary/10" : type === "driver" ? "bg-primary/10" : "bg-primary/10"
               )}>
                 <User className={cn(
                   "w-5 h-5",
-                  type === "rider" ? "text-blue-400" : type === "driver" ? "text-emerald-400" : "text-purple-400"
+                  type === "rider" ? "text-primary" : type === "driver" ? "text-primary" : "text-primary"
                 )} />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{user?.email}</p>
                 <p className={cn(
                   "text-xs capitalize",
-                  type === "rider" ? "text-blue-400" : type === "driver" ? "text-emerald-400" : "text-purple-400"
+                  type === "rider" ? "text-primary" : type === "driver" ? "text-primary" : "text-primary"
                 )}>
                   {type}
                 </p>

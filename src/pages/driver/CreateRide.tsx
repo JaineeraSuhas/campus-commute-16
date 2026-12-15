@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Sparkles, MapPin, Calendar, IndianRupee, Users, Loader2 } from "lucide-react";
+import { PenLine, ArrowRight, MapPin, Calendar, IndianRupee, Users, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 const CreateRide = () => {
@@ -47,7 +47,7 @@ const CreateRide = () => {
         toast.success('Details extracted!');
       }
     } catch (error) {
-      toast.error('AI extraction failed');
+      toast.error('Could not read that. Please fill the form in by hand.');
     } finally {
       setAiLoading(false);
     }
@@ -92,8 +92,8 @@ const CreateRide = () => {
         <Card className="glass-strong animated-border">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-primary" />
-              AI Auto-Fill
+              <PenLine className="w-5 h-5 text-primary" />
+              Describe your ride
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -104,7 +104,7 @@ const CreateRide = () => {
                 onChange={(e) => setAiPrompt(e.target.value)}
               />
               <Button onClick={handleAIFill} disabled={aiLoading}>
-                {aiLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                {aiLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
               </Button>
             </div>
           </CardContent>

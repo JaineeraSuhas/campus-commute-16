@@ -77,9 +77,9 @@ const DriverDashboard = () => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'scheduled': return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
+      case 'scheduled': return 'bg-primary/20 text-primary border-primary/30';
       case 'in_progress': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
-      case 'completed': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+      case 'completed': return 'bg-primary/20 text-primary border-primary/30';
       case 'cancelled': return 'bg-red-500/20 text-red-400 border-red-500/30';
       default: return 'bg-muted text-muted-foreground';
     }
@@ -89,7 +89,7 @@ const DriverDashboard = () => {
     return (
       <DashboardLayout type="driver">
         <div className="flex items-center justify-center h-64">
-          <Loader2 className="w-8 h-8 animate-spin text-emerald-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
       </DashboardLayout>
     );
@@ -106,17 +106,16 @@ const DriverDashboard = () => {
         >
           <div>
             <h1 className="text-3xl font-display font-bold mb-2 flex items-center gap-3">
-              <span className="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+              <span className="text-foreground">
                 Driver Dashboard
               </span>
-              <Sparkles className="w-6 h-6 text-emerald-400" />
             </h1>
             <p className="text-muted-foreground">
               Manage your rides and track your earnings.
             </p>
           </div>
           <Link to="/driver/create">
-            <Button className="bg-emerald-500 hover:bg-emerald-600 shadow-lg shadow-emerald-500/25">
+            <Button>
               <PlusCircle className="w-4 h-4 mr-2" />
               Post a Ride
             </Button>
@@ -131,16 +130,16 @@ const DriverDashboard = () => {
           className="grid grid-cols-1 sm:grid-cols-3 gap-4"
         >
           <motion.div variants={fadeIn} custom={0}>
-            <Card className="glass border-emerald-500/20 overflow-hidden relative">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl" />
+            <Card className="glass border-primary/20 overflow-hidden relative">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
               <CardContent className="p-6 relative">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground">Total Rides</p>
-                    <p className="text-3xl font-display font-bold text-emerald-400">{stats.totalRides}</p>
+                    <p className="text-3xl font-display font-bold text-primary">{stats.totalRides}</p>
                   </div>
-                  <div className="w-12 h-12 rounded-full bg-emerald-500/10 flex items-center justify-center">
-                    <Car className="w-6 h-6 text-emerald-400" />
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Car className="w-6 h-6 text-primary" />
                   </div>
                 </div>
               </CardContent>
@@ -148,16 +147,16 @@ const DriverDashboard = () => {
           </motion.div>
 
           <motion.div variants={fadeIn} custom={1}>
-            <Card className="glass border-teal-500/20 overflow-hidden relative">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-teal-500/10 rounded-full blur-2xl" />
+            <Card className="glass border-primary/20 overflow-hidden relative">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
               <CardContent className="p-6 relative">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground">Expected Earnings</p>
-                    <p className="text-3xl font-display font-bold text-teal-400">{formatPrice(stats.earnings)}</p>
+                    <p className="text-3xl font-display font-bold text-primary">{formatPrice(stats.earnings)}</p>
                   </div>
-                  <div className="w-12 h-12 rounded-full bg-teal-500/10 flex items-center justify-center">
-                    <IndianRupee className="w-6 h-6 text-teal-400" />
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <IndianRupee className="w-6 h-6 text-primary" />
                   </div>
                 </div>
               </CardContent>
@@ -165,16 +164,16 @@ const DriverDashboard = () => {
           </motion.div>
 
           <motion.div variants={fadeIn} custom={2}>
-            <Card className="glass border-cyan-500/20 overflow-hidden relative">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-cyan-500/10 rounded-full blur-2xl" />
+            <Card className="glass border-primary/20 overflow-hidden relative">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
               <CardContent className="p-6 relative">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground">Passengers</p>
-                    <p className="text-3xl font-display font-bold text-cyan-400">{stats.passengers}</p>
+                    <p className="text-3xl font-display font-bold text-primary">{stats.passengers}</p>
                   </div>
-                  <div className="w-12 h-12 rounded-full bg-cyan-500/10 flex items-center justify-center">
-                    <Users className="w-6 h-6 text-cyan-400" />
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Users className="w-6 h-6 text-primary" />
                   </div>
                 </div>
               </CardContent>
@@ -190,31 +189,31 @@ const DriverDashboard = () => {
           className="grid grid-cols-1 md:grid-cols-2 gap-4"
         >
           <Link to="/driver/create">
-            <Card className="glass card-hover cursor-pointer group border-emerald-500/20 hover:border-emerald-500/40">
+            <Card className="glass card-hover cursor-pointer group border-primary/20 hover:border-primary/40">
               <CardContent className="flex items-center gap-4 p-6">
-                <div className="w-14 h-14 rounded-xl bg-emerald-500/10 flex items-center justify-center group-hover:bg-emerald-500/20 transition-colors">
-                  <PlusCircle className="w-7 h-7 text-emerald-400" />
+                <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                  <PlusCircle className="w-7 h-7 text-primary" />
                 </div>
                 <div className="flex-1">
                   <p className="font-display font-semibold text-lg">Post a New Ride</p>
                   <p className="text-sm text-muted-foreground">Share your journey and earn money</p>
                 </div>
-                <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
+                <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
               </CardContent>
             </Card>
           </Link>
 
           <Link to="/driver/rides">
-            <Card className="glass card-hover cursor-pointer group border-teal-500/20 hover:border-teal-500/40">
+            <Card className="glass card-hover cursor-pointer group border-primary/20 hover:border-primary/40">
               <CardContent className="flex items-center gap-4 p-6">
-                <div className="w-14 h-14 rounded-xl bg-teal-500/10 flex items-center justify-center group-hover:bg-teal-500/20 transition-colors">
-                  <TrendingUp className="w-7 h-7 text-teal-400" />
+                <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                  <TrendingUp className="w-7 h-7 text-primary" />
                 </div>
                 <div className="flex-1">
                   <p className="font-display font-semibold text-lg">Manage My Rides</p>
                   <p className="text-sm text-muted-foreground">View, edit, or cancel your rides</p>
                 </div>
-                <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-teal-400 group-hover:translate-x-1 transition-all" />
+                <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
               </CardContent>
             </Card>
           </Link>
@@ -229,7 +228,7 @@ const DriverDashboard = () => {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-display font-semibold">Recent Rides</h2>
             <Link to="/driver/rides">
-              <Button variant="ghost" size="sm" className="text-emerald-400 hover:text-emerald-300">
+              <Button variant="ghost" size="sm" className="text-primary hover:text-primary">
                 View All
                 <ArrowRight className="w-4 h-4 ml-1" />
               </Button>
@@ -237,14 +236,14 @@ const DriverDashboard = () => {
           </div>
 
           {rides.length === 0 ? (
-            <Card className="glass border-emerald-500/20">
+            <Card className="glass border-primary/20">
               <CardContent className="flex flex-col items-center py-12">
-                <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mb-4">
-                  <Car className="w-8 h-8 text-emerald-400" />
+                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                  <Car className="w-8 h-8 text-primary" />
                 </div>
                 <p className="text-muted-foreground mb-4">No rides posted yet</p>
                 <Link to="/driver/create">
-                  <Button className="bg-emerald-500 hover:bg-emerald-600">
+                  <Button>
                     Post Your First Ride
                   </Button>
                 </Link>
@@ -259,12 +258,12 @@ const DriverDashboard = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
                 >
-                  <Card className="glass border-emerald-500/10 hover:border-emerald-500/30 transition-colors">
+                  <Card className="glass border-primary/10 hover:border-primary/30 transition-colors">
                     <CardContent className="p-4">
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-                            <MapPin className="w-5 h-5 text-emerald-400" />
+                          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                            <MapPin className="w-5 h-5 text-primary" />
                           </div>
                           <div>
                             <div className="flex items-center gap-2 font-medium">
@@ -284,7 +283,7 @@ const DriverDashboard = () => {
                         
                         <div className="flex items-center gap-3">
                           <div className="text-sm text-muted-foreground">
-                            <span className="text-emerald-400 font-medium">{ride.bookings?.length || 0}</span> bookings
+                            <span className="text-primary font-medium">{ride.bookings?.length || 0}</span> bookings
                           </div>
                           <Badge className={getStatusColor(ride.status)}>
                             {ride.status.replace('_', ' ')}

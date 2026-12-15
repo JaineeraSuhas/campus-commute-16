@@ -61,9 +61,9 @@ const AdminRides = () => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'scheduled': return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
+      case 'scheduled': return 'bg-primary/20 text-primary border-primary/30';
       case 'in_progress': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
-      case 'completed': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+      case 'completed': return 'bg-primary/20 text-primary border-primary/30';
       case 'cancelled': return 'bg-red-500/20 text-red-400 border-red-500/30';
       default: return 'bg-muted text-muted-foreground';
     }
@@ -83,7 +83,7 @@ const AdminRides = () => {
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
@@ -103,7 +103,7 @@ const AdminRides = () => {
         >
           <div>
             <h1 className="text-3xl font-display font-bold mb-2 flex items-center gap-3">
-              <span className="bg-gradient-to-r from-pink-400 to-rose-400 bg-clip-text text-transparent">
+              <span className="text-foreground">
                 All Rides
               </span>
             </h1>
@@ -111,7 +111,7 @@ const AdminRides = () => {
               Monitor and manage all rides on the platform.
             </p>
           </div>
-          <Badge variant="outline" className="border-pink-500/30 text-pink-400">
+          <Badge variant="outline" className="border-primary/30 text-primary">
             {rides.length} total rides
           </Badge>
         </motion.div>
@@ -129,11 +129,11 @@ const AdminRides = () => {
               placeholder="Search by location or driver..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 glass border-pink-500/20 focus:border-pink-500/40"
+              className="pl-10 glass border-primary/20 focus:border-primary/40"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-full sm:w-48 glass border-pink-500/20">
+            <SelectTrigger className="w-full sm:w-48 glass border-primary/20">
               <Filter className="w-4 h-4 mr-2" />
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
@@ -155,10 +155,10 @@ const AdminRides = () => {
         >
           {loading ? (
             <div className="flex items-center justify-center h-64">
-              <Loader2 className="w-8 h-8 animate-spin text-pink-500" />
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
             </div>
           ) : filteredRides.length === 0 ? (
-            <Card className="glass border-pink-500/20">
+            <Card className="glass border-primary/20">
               <CardContent className="flex flex-col items-center py-12">
                 <Car className="w-12 h-12 text-muted-foreground mb-4" />
                 <p className="text-muted-foreground">No rides found</p>
@@ -173,12 +173,12 @@ const AdminRides = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.03 }}
                 >
-                  <Card className="glass border-pink-500/10 hover:border-pink-500/30 transition-colors">
+                  <Card className="glass border-primary/10 hover:border-primary/30 transition-colors">
                     <CardContent className="p-4">
                       <div className="flex flex-col lg:flex-row lg:items-center gap-4">
                         <div className="flex items-center gap-4 flex-1">
-                          <div className="w-10 h-10 rounded-lg bg-pink-500/10 flex items-center justify-center flex-shrink-0">
-                            <MapPin className="w-5 h-5 text-pink-400" />
+                          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                            <MapPin className="w-5 h-5 text-primary" />
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 font-medium">

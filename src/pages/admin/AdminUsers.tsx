@@ -76,7 +76,7 @@ const AdminUsers = () => {
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
@@ -96,7 +96,7 @@ const AdminUsers = () => {
         >
           <div>
             <h1 className="text-3xl font-display font-bold mb-2 flex items-center gap-3">
-              <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+              <span className="text-foreground">
                 User Management
               </span>
             </h1>
@@ -105,7 +105,7 @@ const AdminUsers = () => {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="border-purple-500/30 text-purple-400">
+            <Badge variant="outline" className="border-primary/30 text-primary">
               {users.length} users
             </Badge>
           </div>
@@ -123,7 +123,7 @@ const AdminUsers = () => {
               placeholder="Search by name, email, or college..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 glass border-purple-500/20 focus:border-purple-500/40"
+              className="pl-10 glass border-primary/20 focus:border-primary/40"
             />
           </div>
         </motion.div>
@@ -136,10 +136,10 @@ const AdminUsers = () => {
         >
           {loading ? (
             <div className="flex items-center justify-center h-64">
-              <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
             </div>
           ) : filteredUsers.length === 0 ? (
-            <Card className="glass border-purple-500/20">
+            <Card className="glass border-primary/20">
               <CardContent className="flex flex-col items-center py-12">
                 <Users className="w-12 h-12 text-muted-foreground mb-4" />
                 <p className="text-muted-foreground">No users found</p>
@@ -154,14 +154,14 @@ const AdminUsers = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.03 }}
                 >
-                  <Card className="glass border-purple-500/10 hover:border-purple-500/30 transition-colors">
+                  <Card className="glass border-primary/10 hover:border-primary/30 transition-colors">
                     <CardContent className="p-4">
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-full bg-purple-500/10 flex items-center justify-center flex-shrink-0">
+                        <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                           {u.avatar_url ? (
                             <img src={u.avatar_url} alt="" className="w-full h-full rounded-full object-cover" />
                           ) : (
-                            <User className="w-6 h-6 text-purple-400" />
+                            <User className="w-6 h-6 text-primary" />
                           )}
                         </div>
                         
@@ -169,7 +169,7 @@ const AdminUsers = () => {
                           <div className="flex items-center gap-2">
                             <p className="font-medium truncate">{u.full_name || 'Unnamed User'}</p>
                             {u.role === 'admin' && (
-                              <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30">
+                              <Badge className="bg-primary/20 text-primary border-primary/30">
                                 <Shield className="w-3 h-3 mr-1" />
                                 Admin
                               </Badge>

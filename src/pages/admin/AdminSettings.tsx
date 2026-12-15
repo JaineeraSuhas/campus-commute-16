@@ -80,7 +80,7 @@ const AdminSettings = () => {
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
@@ -94,25 +94,24 @@ const AdminSettings = () => {
       <div className="space-y-6 max-w-4xl">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="text-3xl font-display font-bold mb-2 flex items-center gap-3">
-            <span className="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">
+            <span className="text-foreground">
               Platform Settings
             </span>
-            <Settings className="w-6 h-6 text-indigo-400" />
           </h1>
           <p className="text-muted-foreground">These settings take effect immediately for everyone.</p>
         </motion.div>
 
         {loading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-indigo-400" />
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
           </div>
         ) : (
           <>
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-              <Card className="glass border-indigo-500/20">
+              <Card className="glass border-primary/20">
                 <CardHeader>
                   <CardTitle className="font-display flex items-center gap-2">
-                    <Shield className="w-5 h-5 text-indigo-400" />
+                    <Shield className="w-5 h-5 text-primary" />
                     Who can sign up
                   </CardTitle>
                   <CardDescription>
@@ -127,7 +126,7 @@ const AdminSettings = () => {
                     value={domains}
                     onChange={(e) => setDomains(e.target.value)}
                     placeholder="college.edu, students.college.ac.in"
-                    className="glass border-indigo-500/20"
+                    className="glass border-primary/20"
                   />
                   <p className="text-xs text-muted-foreground">
                     Separate with commas. Subdomains such as cs.college.edu are included automatically.
@@ -137,10 +136,10 @@ const AdminSettings = () => {
             </motion.div>
 
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-              <Card className="glass border-indigo-500/20">
+              <Card className="glass border-primary/20">
                 <CardHeader>
                   <CardTitle className="font-display flex items-center gap-2">
-                    <Mail className="w-5 h-5 text-indigo-400" />
+                    <Mail className="w-5 h-5 text-primary" />
                     Email
                   </CardTitle>
                   <CardDescription>In-app notifications are always on.</CardDescription>
@@ -161,7 +160,7 @@ const AdminSettings = () => {
                       value={supportEmail}
                       onChange={(e) => setSupportEmail(e.target.value)}
                       placeholder="support@yourcollege.edu"
-                      className="glass border-indigo-500/20"
+                      className="glass border-primary/20"
                     />
                   </div>
                 </CardContent>

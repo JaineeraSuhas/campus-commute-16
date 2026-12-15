@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { 
   Search, 
-  Sparkles, 
+  PenLine, 
+  ArrowRight, 
   MapPin,
   Loader2,
   Filter,
@@ -157,7 +158,7 @@ const SearchRides = () => {
       }
     } catch (error) {
       console.error('AI search error:', error);
-      toast.error('AI search failed. Try manual search.');
+      toast.error('Could not understand that. Try the manual search below.');
     } finally {
       setAiLoading(false);
     }
@@ -193,16 +194,16 @@ const SearchRides = () => {
         <div>
           <h1 className="text-3xl font-display font-bold mb-2">Find a Ride</h1>
           <p className="text-muted-foreground">
-            Search for available rides or use AI to find what you need.
+            Search for available rides, or just describe what you need.
           </p>
         </div>
 
-        {/* AI Search */}
+        {/* Plain-English search */}
         <Card className="glass-strong animated-border">
           <CardContent className="p-6">
             <div className="flex items-center gap-2 mb-4">
-              <Sparkles className="w-5 h-5 text-primary" />
-              <Label className="text-base font-display font-semibold">AI-Powered Search</Label>
+              <PenLine className="w-5 h-5 text-primary" />
+              <Label className="text-base font-display font-semibold">Search in plain English</Label>
             </div>
             <div className="flex gap-3">
               <Input
@@ -212,7 +213,7 @@ const SearchRides = () => {
                 className="flex-1"
               />
               <Button onClick={handleAISearch} disabled={aiLoading || !aiPrompt.trim()}>
-                {aiLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                {aiLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
                 Search
               </Button>
             </div>
