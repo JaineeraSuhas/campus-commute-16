@@ -188,19 +188,56 @@ export type Database = {
           },
         ]
       }
+      app_settings: {
+        Row: { key: string; value: Json; updated_at: string }
+        Insert: { key: string; value: Json; updated_at?: string }
+        Update: { key?: string; value?: Json; updated_at?: string }
+        Relationships: []
+      }
+      profile_private: {
+        Row: {
+          user_id: string
+          email: string | null
+          phone: string | null
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          email?: string | null
+          phone?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          email?: string | null
+          phone?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_private_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
           bio: string | null
           college: string | null
           created_at: string
-          email: string | null
-          emergency_contact_name: string | null
-          emergency_contact_phone: string | null
           full_name: string | null
           id: string
           instagram_handle: string | null
-          phone: string | null
           updated_at: string
         }
         Insert: {
@@ -208,13 +245,9 @@ export type Database = {
           bio?: string | null
           college?: string | null
           created_at?: string
-          email?: string | null
-          emergency_contact_name?: string | null
-          emergency_contact_phone?: string | null
           full_name?: string | null
           id: string
           instagram_handle?: string | null
-          phone?: string | null
           updated_at?: string
         }
         Update: {
@@ -222,13 +255,9 @@ export type Database = {
           bio?: string | null
           college?: string | null
           created_at?: string
-          email?: string | null
-          emergency_contact_name?: string | null
-          emergency_contact_phone?: string | null
           full_name?: string | null
           id?: string
           instagram_handle?: string | null
-          phone?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -460,6 +489,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      book_ride: {
+        Args: { p_ride_id: string; p_seats?: number }
+        Returns: Database["public"]["Tables"]["bookings"]["Row"]
+      }
+      cancel_booking: {
+        Args: { p_booking_id: string; p_reason?: string }
+        Returns: Database["public"]["Tables"]["bookings"]["Row"]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["user_role"]
