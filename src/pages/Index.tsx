@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ShaderBackground } from "@/components/ShaderBackground";
 import { Button } from "@/components/ui/button";
+import { HumsafarMark } from "@/components/HumsafarMark";
+import { SiteFooter } from "@/components/SiteFooter";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const STEPS = [
@@ -71,11 +73,7 @@ const FAQ = [
 
 const Wordmark = () => (
   <Link to="/" className="flex items-center gap-2.5">
-    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-      <rect width="26" height="26" rx="7" className="fill-primary" />
-      <rect x="5" y="11" width="6" height="4" rx="1" fill="hsl(30 30% 8%)" />
-      <rect x="15" y="11" width="6" height="4" rx="1" fill="hsl(30 30% 8%)" />
-    </svg>
+    <HumsafarMark size={30} />
     <span className="font-display font-bold text-xl tracking-tight">Humsafar</span>
   </Link>
 );
@@ -120,7 +118,7 @@ const Index = () => {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1 }}
-          className="text-5xl md:text-7xl lg:text-8xl font-display font-extrabold leading-[0.95] mb-6"
+          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-extrabold leading-[1.08] mb-6"
         >
           Going the same way?
           <br />
@@ -278,19 +276,7 @@ const Index = () => {
           </div>
         </section>
 
-        {/* Footer */}
-        <footer className="border-t border-border py-10 px-4">
-          <div className="container mx-auto max-w-5xl flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-            <Wordmark />
-            <div className="flex gap-6">
-              <a href="#how" className="hover:text-foreground">How it works</a>
-              <a href="#safety" className="hover:text-foreground">Safety</a>
-              <a href="#faq" className="hover:text-foreground">FAQ</a>
-              <Link to="/auth" className="hover:text-foreground">Sign in</Link>
-            </div>
-            <p>© {new Date().getFullYear()} Humsafar</p>
-          </div>
-        </footer>
+        <SiteFooter />
       </div>
     </main>
   );
