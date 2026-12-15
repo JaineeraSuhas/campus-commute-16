@@ -14,7 +14,10 @@ import {
   Map
 } from "lucide-react";
 import { DriverRatings } from "@/components/ratings/DriverRatings";
-import RideMap from "@/components/map/RideMap";
+import { lazy, Suspense } from "react";
+
+// The map engine is large, so it is only downloaded when someone opens a map.
+const RideMap = lazy(() => import("@/components/map/RideMap"));
 
 interface RideCardProps {
   ride: {
@@ -56,7 +59,9 @@ const RideCard = ({
         {/* Map View */}
         {showMap && (
           <div className="h-48 border-b border-border">
-            <RideMap origin={ride.origin} destination={ride.destination} />
+            <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-muted-foreground">Loading map…</div>}>
+              <RideMap origin={ride.origin} destination={ride.destination} />
+            </Suspense>
           </div>
         )}
         {/* Route Header */}

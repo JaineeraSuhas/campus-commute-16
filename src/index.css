@@ -240,3 +240,84 @@ h1, h2, h3, h4, h5, h6 {
     0 0 30px hsl(var(--background)),
     0 0 52px hsl(var(--background));
 }
+
+
+/* ---- Maps ---- */
+.leaflet-container {
+  font-family: 'Poppins', system-ui, sans-serif;
+  background: hsl(var(--card));
+  outline: none;
+}
+.leaflet-container a { color: hsl(var(--primary)); }
+
+.map-pin-wrap { background: none; border: none; }
+.map-pin {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+.map-pin-pickup { background: hsl(var(--primary)); }
+.map-pin-dropoff { background: hsl(0 78% 58%); }
+
+.ride-pin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border: 2px solid #fff;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.55);
+  transition: transform 150ms ease;
+  cursor: pointer;
+}
+.ride-pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 10px;
+  height: 10px;
+  background: hsl(var(--primary));
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: translateX(-50%) rotate(45deg);
+  border-bottom-right-radius: 3px;
+}
+.ride-pin-active { transform: scale(1.18); z-index: 10; }
+
+/* Controls and popups in the dark theme */
+.leaflet-bar a,
+.leaflet-control-layers {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--foreground)) !important;
+  border-color: hsl(var(--border)) !important;
+}
+.leaflet-bar a:hover { background: hsl(var(--secondary)) !important; }
+.leaflet-control-layers { border: 1px solid hsl(var(--border)); border-radius: 10px; box-shadow: none; }
+.leaflet-control-layers-expanded { padding: 8px 10px; }
+.leaflet-control-scale-line {
+  background: hsl(var(--card) / 0.85);
+  color: hsl(var(--muted-foreground));
+  border-color: hsl(var(--muted-foreground));
+}
+.leaflet-control-attribution {
+  background: hsl(var(--background) / 0.7) !important;
+  color: hsl(var(--muted-foreground)) !important;
+  font-size: 10px;
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--border));
+}
+.leaflet-popup-content { margin: 10px 14px; font-size: 13px; line-height: 1.4; }

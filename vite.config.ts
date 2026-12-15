@@ -15,12 +15,13 @@ export default defineConfig({
     },
   },
   build: {
-    chunkSizeWarningLimit: 700,
+    chunkSizeWarningLimit: 1100,
     rollupOptions: {
       output: {
         manualChunks: {
           three: ["three"],
           leaflet: ["leaflet"],
+          maplibre: ["maplibre-gl", "@maplibre/maplibre-gl-leaflet"],
           supabase: ["@supabase/supabase-js"],
           react: ["react", "react-dom", "react-router-dom"],
         },
