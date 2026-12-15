@@ -26,9 +26,9 @@ const LINKS = [
     },
 ];
 
-export const SiteFooter = ({ wide = false }: { wide?: boolean }) => (
+export const SiteFooter = () => (
   <footer className="border-t border-border py-8 px-4">
-    <div className={`container mx-auto ${wide ? "max-w-6xl" : "max-w-5xl"} flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground`}>
+    <div className="container mx-auto max-w-5xl flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
       <span>© {new Date().getFullYear()} Humsafar. Built by Suhas</span>
       <nav aria-label="Contact Suhas" className="flex items-center gap-5">
         {LINKS.map((l) => (

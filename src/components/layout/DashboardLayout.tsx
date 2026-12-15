@@ -2,9 +2,7 @@ import { ReactNode, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
-import { RoleMark } from "@/components/RoleMark";
 import { GridPulse } from "@/components/ui/grid-pulse";
-import { SiteFooter } from "@/components/SiteFooter";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,7 +17,6 @@ import {
   Users,
   Bell,
   User,
-  LogOut,
   PlusCircle,
   Search,
   History,
@@ -115,7 +112,6 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
       <header className="fixed top-0 inset-x-0 z-50 h-16 border-b border-border bg-background/85 backdrop-blur-md">
         <div className="mx-auto max-w-6xl h-full px-4 flex items-center gap-4">
           <Link to={`/${type}`} className="flex items-center gap-2.5 shrink-0">
-            <RoleMark role={type} size={32} />
             <span className="font-display font-bold text-lg leading-none">Humsafar</span>
             <span className="hidden sm:inline rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-primary">
               {ROLE_LABEL[type]}
@@ -147,20 +143,20 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
                 <Link
                   to="/rider"
                   className={cn(
-                    "flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors",
+                    "rounded-full px-3.5 py-1.5 transition-colors",
                     type === "rider" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  <Users className="w-4 h-4" /> Rider
+                  Rider
                 </Link>
                 <Link
                   to="/driver"
                   className={cn(
-                    "flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors",
+                    "rounded-full px-3.5 py-1.5 transition-colors",
                     type === "driver" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  <Car className="w-4 h-4" /> Driver
+                  Driver
                 </Link>
               </div>
             )}
@@ -186,14 +182,12 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
                   <>
                     <DropdownMenuItem asChild className="md:hidden">
                       <Link to={type === "rider" ? "/driver" : "/rider"}>
-                        {type === "rider" ? <Car className="mr-2 h-4 w-4" /> : <Users className="mr-2 h-4 w-4" />}
                         Switch to {type === "rider" ? "driver" : "rider"}
                       </Link>
                     </DropdownMenuItem>
                     {overflowItems.map((item) => (
                       <DropdownMenuItem key={item.href} asChild>
                         <Link to={item.href}>
-                          <item.icon className="mr-2 h-4 w-4" />
                           {item.label}
                         </Link>
                       </DropdownMenuItem>
@@ -203,7 +197,6 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
                 {isAdmin && type !== "admin" && (
                   <DropdownMenuItem asChild>
                     <Link to="/admin">
-                      <Shield className="mr-2 h-4 w-4" />
                       Admin panel
                     </Link>
                   </DropdownMenuItem>
@@ -211,14 +204,12 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
                 {isAdmin && type === "admin" && (
                   <DropdownMenuItem asChild>
                     <Link to="/rider">
-                      <Users className="mr-2 h-4 w-4" />
                       Back to rider view
                     </Link>
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
-                  <LogOut className="mr-2 h-4 w-4" />
                   Sign out
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -228,11 +219,8 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
       </header>
 
       {/* Page content */}
-      <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 pt-24 pb-12">{children}</main>
+      <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 pt-24 pb-28 lg:pb-12">{children}</main>
 
-      <div className="relative z-10 bg-background/80 backdrop-blur-sm pb-20 lg:pb-0">
-        <SiteFooter wide />
-      </div>
 
       {/* Phone navigation: bottom tab bar */}
       <nav
