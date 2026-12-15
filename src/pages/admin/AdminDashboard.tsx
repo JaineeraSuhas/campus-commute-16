@@ -94,7 +94,7 @@ const AdminDashboard = () => {
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
@@ -107,7 +107,7 @@ const AdminDashboard = () => {
     return (
       <DashboardLayout type="admin">
         <div className="flex items-center justify-center h-64">
-          <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
       </DashboardLayout>
     );
@@ -122,10 +122,9 @@ const AdminDashboard = () => {
           animate={{ opacity: 1, y: 0 }}
         >
           <h1 className="text-3xl font-display font-bold mb-2 flex items-center gap-3">
-            <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+            <span className="text-foreground">
               Admin Dashboard
             </span>
-            <Shield className="w-6 h-6 text-purple-400" />
           </h1>
           <p className="text-muted-foreground">
             Manage users, monitor rides, and configure settings.
@@ -140,16 +139,16 @@ const AdminDashboard = () => {
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
         >
           <motion.div variants={fadeIn} custom={0}>
-            <Card className="glass border-purple-500/20 overflow-hidden relative">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-purple-500/10 rounded-full blur-2xl" />
+            <Card className="glass border-primary/20 overflow-hidden relative">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
               <CardContent className="p-6 relative">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground">Total Users</p>
-                    <p className="text-3xl font-display font-bold text-purple-400">{stats.totalUsers}</p>
+                    <p className="text-3xl font-display font-bold text-primary">{stats.totalUsers}</p>
                   </div>
-                  <div className="w-12 h-12 rounded-full bg-purple-500/10 flex items-center justify-center">
-                    <Users className="w-6 h-6 text-purple-400" />
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Users className="w-6 h-6 text-primary" />
                   </div>
                 </div>
               </CardContent>
@@ -157,16 +156,16 @@ const AdminDashboard = () => {
           </motion.div>
 
           <motion.div variants={fadeIn} custom={1}>
-            <Card className="glass border-pink-500/20 overflow-hidden relative">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-pink-500/10 rounded-full blur-2xl" />
+            <Card className="glass border-primary/20 overflow-hidden relative">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
               <CardContent className="p-6 relative">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground">Total Rides</p>
-                    <p className="text-3xl font-display font-bold text-pink-400">{stats.totalRides}</p>
+                    <p className="text-3xl font-display font-bold text-primary">{stats.totalRides}</p>
                   </div>
-                  <div className="w-12 h-12 rounded-full bg-pink-500/10 flex items-center justify-center">
-                    <Car className="w-6 h-6 text-pink-400" />
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Car className="w-6 h-6 text-primary" />
                   </div>
                 </div>
               </CardContent>
@@ -174,16 +173,16 @@ const AdminDashboard = () => {
           </motion.div>
 
           <motion.div variants={fadeIn} custom={2}>
-            <Card className="glass border-indigo-500/20 overflow-hidden relative">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-500/10 rounded-full blur-2xl" />
+            <Card className="glass border-primary/20 overflow-hidden relative">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
               <CardContent className="p-6 relative">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground">Active Rides</p>
-                    <p className="text-3xl font-display font-bold text-indigo-400">{stats.activeRides}</p>
+                    <p className="text-3xl font-display font-bold text-primary">{stats.activeRides}</p>
                   </div>
-                  <div className="w-12 h-12 rounded-full bg-indigo-500/10 flex items-center justify-center">
-                    <Activity className="w-6 h-6 text-indigo-400" />
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Activity className="w-6 h-6 text-primary" />
                   </div>
                 </div>
               </CardContent>
@@ -191,16 +190,16 @@ const AdminDashboard = () => {
           </motion.div>
 
           <motion.div variants={fadeIn} custom={3}>
-            <Card className="glass border-cyan-500/20 overflow-hidden relative">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-cyan-500/10 rounded-full blur-2xl" />
+            <Card className="glass border-primary/20 overflow-hidden relative">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
               <CardContent className="p-6 relative">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground">Bookings</p>
-                    <p className="text-3xl font-display font-bold text-cyan-400">{stats.totalBookings}</p>
+                    <p className="text-3xl font-display font-bold text-primary">{stats.totalBookings}</p>
                   </div>
-                  <div className="w-12 h-12 rounded-full bg-cyan-500/10 flex items-center justify-center">
-                    <TrendingUp className="w-6 h-6 text-cyan-400" />
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <TrendingUp className="w-6 h-6 text-primary" />
                   </div>
                 </div>
               </CardContent>
@@ -216,46 +215,46 @@ const AdminDashboard = () => {
           className="grid grid-cols-1 md:grid-cols-3 gap-4"
         >
           <Link to="/admin/users">
-            <Card className="glass card-hover cursor-pointer group border-purple-500/20 hover:border-purple-500/40">
+            <Card className="glass card-hover cursor-pointer group border-primary/20 hover:border-primary/40">
               <CardContent className="flex items-center gap-4 p-6">
-                <div className="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center group-hover:bg-purple-500/20 transition-colors">
-                  <Users className="w-6 h-6 text-purple-400" />
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                  <Users className="w-6 h-6 text-primary" />
                 </div>
                 <div className="flex-1">
                   <p className="font-display font-semibold">Manage Users</p>
                   <p className="text-sm text-muted-foreground">View and manage all users</p>
                 </div>
-                <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-purple-400 group-hover:translate-x-1 transition-all" />
+                <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
               </CardContent>
             </Card>
           </Link>
 
           <Link to="/admin/rides">
-            <Card className="glass card-hover cursor-pointer group border-pink-500/20 hover:border-pink-500/40">
+            <Card className="glass card-hover cursor-pointer group border-primary/20 hover:border-primary/40">
               <CardContent className="flex items-center gap-4 p-6">
-                <div className="w-12 h-12 rounded-xl bg-pink-500/10 flex items-center justify-center group-hover:bg-pink-500/20 transition-colors">
-                  <Car className="w-6 h-6 text-pink-400" />
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                  <Car className="w-6 h-6 text-primary" />
                 </div>
                 <div className="flex-1">
                   <p className="font-display font-semibold">View All Rides</p>
                   <p className="text-sm text-muted-foreground">Monitor ride activity</p>
                 </div>
-                <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-pink-400 group-hover:translate-x-1 transition-all" />
+                <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
               </CardContent>
             </Card>
           </Link>
 
           <Link to="/admin/settings">
-            <Card className="glass card-hover cursor-pointer group border-indigo-500/20 hover:border-indigo-500/40">
+            <Card className="glass card-hover cursor-pointer group border-primary/20 hover:border-primary/40">
               <CardContent className="flex items-center gap-4 p-6">
-                <div className="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center group-hover:bg-indigo-500/20 transition-colors">
-                  <Shield className="w-6 h-6 text-indigo-400" />
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                  <Shield className="w-6 h-6 text-primary" />
                 </div>
                 <div className="flex-1">
                   <p className="font-display font-semibold">Settings</p>
                   <p className="text-sm text-muted-foreground">Configure platform</p>
                 </div>
-                <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-indigo-400 group-hover:translate-x-1 transition-all" />
+                <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
               </CardContent>
             </Card>
           </Link>
@@ -267,10 +266,10 @@ const AdminDashboard = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
         >
-          <Card className="glass border-purple-500/20">
+          <Card className="glass border-primary/20">
             <CardHeader>
               <CardTitle className="font-display flex items-center gap-2">
-                <Activity className="w-5 h-5 text-purple-400" />
+                <Activity className="w-5 h-5 text-primary" />
                 Recent Activity
               </CardTitle>
             </CardHeader>
@@ -281,8 +280,8 @@ const AdminDashboard = () => {
                 <div className="space-y-4">
                   {recentActivity.map((ride, i) => (
                     <div key={ride.id} className="flex items-center gap-4 p-3 rounded-lg bg-secondary/30">
-                      <div className="w-10 h-10 rounded-full bg-purple-500/10 flex items-center justify-center">
-                        <Car className="w-5 h-5 text-purple-400" />
+                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                        <Car className="w-5 h-5 text-primary" />
                       </div>
                       <div className="flex-1">
                         <p className="text-sm font-medium">

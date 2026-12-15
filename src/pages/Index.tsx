@@ -2,465 +2,298 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ShaderBackground } from "@/components/ShaderBackground";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Car, Users, MapPin, IndianRupee, Bell, Instagram, Clock, Shield, Star, Zap, CheckCircle, ArrowRight } from "lucide-react";
-const fadeInUp = {
-  hidden: {
-    opacity: 0,
-    y: 40
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+
+const STEPS = [
+  {
+    title: "A driver posts a trip",
+    text: "Where from, where to, when, how many seats and a price per seat. Drivers upload a licence and vehicle details, and an admin approves them before they can post.",
   },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: i * 0.1,
-      duration: 0.6
-    }
-  })
-};
-const staggerContainer = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.1
-    }
-  }
-};
+  {
+    title: "You find one that fits",
+    text: "Search by place, or type what you need in plain English. Filter by price and time, or look at the map.",
+  },
+  {
+    title: "Book a seat",
+    text: "One tap. The seat is held for you and the driver is told straight away. Plans change, so you can cancel and the seat goes back.",
+  },
+  {
+    title: "Ride, pay, rate",
+    text: "Pay the driver directly. Afterwards you rate the ride, so the next student knows who to trust.",
+  },
+];
+
+const SAFETY = [
+  {
+    title: "Drivers are checked first",
+    text: "Nobody can post a ride until an admin has approved their licence and vehicle details.",
+  },
+  {
+    title: "Your phone number stays private",
+    text: "Riders and drivers talk through a chat attached to each ride. Phone numbers and email addresses are not shown to other students.",
+  },
+  {
+    title: "An SOS button that tells someone",
+    text: "It alerts the platform admins and the driver, with your location. It does not call anyone for you, so in an emergency call 112 as well.",
+  },
+  {
+    title: "Ratings keep people honest",
+    text: "After every ride you can rate the driver. Public driver profiles show their average and what past riders wrote.",
+  },
+  {
+    title: "Campus-only sign-up",
+    text: "Colleges can limit accounts to their own email addresses, so the people in the car are people from your campus.",
+  },
+];
+
+const FAQ = [
+  {
+    q: "What does it cost?",
+    a: "Humsafar itself charges nothing. The driver sets a price per seat, usually a share of fuel and tolls, and you pay the driver directly. The app shows the amount and tracks the seats, but it never handles your money.",
+  },
+  {
+    q: "Who can join?",
+    a: "Students of colleges that have switched on sign-up for their email domain. If your college has not, any email address can sign up for now.",
+  },
+  {
+    q: "Do I need to be a driver to offer a ride?",
+    a: "You need to be an approved driver. Submit your licence and vehicle details once; an admin reviews them, and after that you can post rides whenever you like.",
+  },
+  {
+    q: "What if the driver cancels?",
+    a: "Every booking on that ride is cancelled automatically and each rider gets a notification, so nobody waits at the gate for a car that is not coming.",
+  },
+  {
+    q: "Is my phone number shared?",
+    a: "No. Use the chat on the ride page to agree on a pickup point. Admins can see contact details so they can help in an emergency, and nobody else can.",
+  },
+];
+
+const Wordmark = () => (
+  <Link to="/" className="flex items-center gap-2.5">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <rect width="26" height="26" rx="7" className="fill-primary" />
+      <rect x="5" y="11" width="6" height="4" rx="1" fill="hsl(30 30% 8%)" />
+      <rect x="15" y="11" width="6" height="4" rx="1" fill="hsl(30 30% 8%)" />
+    </svg>
+    <span className="font-display font-bold text-xl tracking-tight">Humsafar</span>
+  </Link>
+);
+
 const Index = () => {
-  return <main className="relative w-full min-h-screen text-foreground overflow-x-hidden">
+  return (
+    <main className="relative w-full min-h-screen text-foreground overflow-x-hidden">
       <ShaderBackground />
 
       {/* Navigation */}
-      <motion.nav initial={{
-      y: -100
-    }} animate={{
-      y: 0
-    }} transition={{
-      duration: 0.6
-    }} className="fixed top-0 left-0 right-0 z-50 glass">
+      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/70 backdrop-blur-md">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <Car className="w-5 h-5 text-destructive-foreground" />
-            </div>
-            <span className="font-display font-bold text-lg">Humsafar</span>
-          </Link>
-          
-          <div className="flex items-center gap-4">
+          <Wordmark />
+          <div className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
+            <a href="#how" className="hover:text-foreground transition-colors">How it works</a>
+            <a href="#safety" className="hover:text-foreground transition-colors">Safety</a>
+            <a href="#faq" className="hover:text-foreground transition-colors">FAQ</a>
+          </div>
+          <div className="flex items-center gap-2">
             <Link to="/auth">
-              <Button variant="ghost" size="sm">Sign In</Button>
+              <Button variant="ghost" size="sm">Sign in</Button>
             </Link>
             <Link to="/auth?mode=signup">
-              <Button variant="default" size="sm">Get Started</Button>
+              <Button size="sm">Get started</Button>
             </Link>
           </div>
         </div>
-      </motion.nav>
+      </nav>
 
-      {/* Hero Section */}
-      <section className="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 text-center pt-16">
-        <motion.div initial={{
-        opacity: 0,
-        scale: 0.9
-      }} animate={{
-        opacity: 1,
-        scale: 1
-      }} transition={{
-        duration: 0.5
-      }} className="mb-6 inline-flex items-center rounded-full border border-border bg-secondary/50 backdrop-blur-sm px-4 py-1.5 text-sm text-muted-foreground">
-          <span className="mr-2 h-2 w-2 rounded-full bg-primary animate-pulse"></span>
-          Real-time Campus Commute
-        </motion.div>
-
-        <motion.h1 initial={{
-        opacity: 0,
-        y: 30
-      }} animate={{
-        opacity: 1,
-        y: 0
-      }} transition={{
-        duration: 0.7,
-        delay: 0.2
-      }} className="text-5xl md:text-7xl lg:text-8xl font-display font-bold tracking-tight mb-6">
-          <span className="gradient-text-white">College</span>
-          <br />
-          <span className="gradient-text">Carpool</span>
-        </motion.h1>
-        
-        <motion.p initial={{
-        opacity: 0,
-        y: 30
-      }} animate={{
-        opacity: 1,
-        y: 0
-      }} transition={{
-        duration: 0.7,
-        delay: 0.4
-      }} className="max-w-xl text-lg md:text-xl text-muted-foreground mb-10">
-          Save money, meet students, and commute smarter. 
-          The AI-powered ride sharing platform for your campus.
+      {/* Hero: the background animation is unchanged */}
+      <section className="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 text-center pt-24 pb-16">
+        <motion.p
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="mb-5 text-sm uppercase tracking-[0.2em] text-muted-foreground"
+        >
+          Carpooling for college students
         </motion.p>
 
-        <motion.div initial={{
-        opacity: 0,
-        y: 30
-      }} animate={{
-        opacity: 1,
-        y: 0
-      }} transition={{
-        duration: 0.7,
-        delay: 0.6
-      }} className="flex flex-col sm:flex-row gap-4">
+        <motion.h1
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.1 }}
+          className="text-5xl md:text-7xl lg:text-8xl font-display font-extrabold leading-[0.95] mb-6"
+        >
+          Going the same way?
+          <br />
+          <span className="text-primary">Split the ride.</span>
+        </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.25 }}
+          className="max-w-xl text-lg text-muted-foreground mb-9"
+        >
+          Humsafar puts students heading the same direction in one car: to campus, home for the weekend, or out to the
+          airport. Drivers name a price per seat. Riders book in a tap.
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.4 }}
+          className="flex flex-col sm:flex-row gap-3"
+        >
           <Link to="/rider">
-            <Button variant="hero" size="xl" className="w-full sm:w-auto group">
-              <Users className="mr-2 h-5 w-5 group-hover:scale-110 transition-transform" />
-              I Need a Ride
-            </Button>
+            <Button variant="hero" size="xl" className="w-full sm:w-auto">Find a ride</Button>
           </Link>
           <Link to="/driver">
-            <Button variant="hero-outline" size="xl" className="w-full sm:w-auto group">
-              <Car className="mr-2 h-5 w-5 group-hover:scale-110 transition-transform" />
-              I'm Driving
-            </Button>
+            <Button variant="hero-outline" size="xl" className="w-full sm:w-auto">Offer a ride</Button>
           </Link>
         </motion.div>
 
-        {/* Stats */}
-        <motion.div initial={{
-        opacity: 0
-      }} animate={{
-        opacity: 1
-      }} transition={{
-        duration: 0.7,
-        delay: 0.8
-      }} className="mt-16 flex flex-wrap justify-center gap-8 md:gap-12 text-muted-foreground text-sm uppercase tracking-widest">
-          <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-primary" />
-            <span>Verified Students</span>
-          </div>
-          <div className="hidden md:block">•</div>
-          <div className="flex items-center gap-2">
-            <IndianRupee className="w-4 h-4 text-primary" />
-            <span>Split Costs</span>
-          </div>
-          <div className="hidden md:block">•</div>
-          <div className="flex items-center gap-2">
-            <Instagram className="w-4 h-4 text-primary" />
-            <span>Instagram Connect</span>
-          </div>
-        </motion.div>
-
-        {/* Scroll indicator */}
-        <motion.div initial={{
-        opacity: 0
-      }} animate={{
-        opacity: 1
-      }} transition={{
-        delay: 1.2
-      }} className="absolute bottom-8 left-1/2 -translate-x-1/2">
-          <motion.div animate={{
-          y: [0, 10, 0]
-        }} transition={{
-          duration: 1.5,
-          repeat: Infinity
-        }} className="w-6 h-10 border-2 border-muted-foreground/30 rounded-full flex justify-center pt-2">
-            <div className="w-1 h-2 bg-primary rounded-full" />
-          </motion.div>
-        </motion.div>
-      </section>
-
-      {/* Features Section */}
-      <section className="relative z-10 py-24 px-4">
-        <div className="container mx-auto">
-          <motion.div initial={{
-          opacity: 0,
-          y: 30
-        }} whileInView={{
-          opacity: 1,
-          y: 0
-        }} viewport={{
-          once: true
-        }} className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-display font-bold mb-4">
-              Everything You Need
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-              Built specifically for college students, with features that make sharing rides easy, safe, and affordable.
-            </p>
-          </motion.div>
-
-          <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{
-          once: true
-        }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[{
-            icon: MapPin,
-            title: "Find Rides",
-            description: "Search rides between colleges with real-time availability",
-            color: "text-blue-400"
-          }, {
-            icon: IndianRupee,
-            title: "Custom Pricing",
-            description: "Set your own price per seat and split costs fairly",
-            color: "text-green-400"
-          }, {
-            icon: Bell,
-            title: "Ride Alerts",
-            description: "Get notified instantly when matching trips are posted",
-            color: "text-yellow-400"
-          }, {
-            icon: Clock,
-            title: "Real-time Updates",
-            description: "Track ride status and receive live notifications",
-            color: "text-purple-400"
-          }, {
-            icon: Instagram,
-            title: "Easy Contact",
-            description: "Connect via Instagram to coordinate your ride",
-            color: "text-pink-400"
-          }, {
-            icon: Users,
-            title: "Ride History",
-            description: "View all your past rides as driver or passenger",
-            color: "text-cyan-400"
-          }, {
-            icon: Car,
-            title: "Dual Dashboard",
-            description: "Manage rides as both driver and passenger",
-            color: "text-orange-400"
-          }, {
-            icon: Shield,
-            title: "Flexible Rides",
-            description: "Cancel or modify rides anytime with ease",
-            color: "text-emerald-400"
-          }].map((feature, index) => <motion.div key={index} variants={fadeInUp} custom={index} className="glass rounded-xl p-6 card-hover group">
-                <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <feature.icon className={`w-6 h-6 ${feature.color}`} />
-                </div>
-                <h3 className="font-display font-semibold text-lg mb-2">{feature.title}</h3>
-                <p className="text-sm text-muted-foreground">{feature.description}</p>
-              </motion.div>)}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section className="relative z-10 py-24 px-4 bg-gradient-to-b from-transparent via-card/30 to-transparent">
-        <div className="container mx-auto">
-          <motion.div initial={{
-          opacity: 0,
-          y: 30
-        }} whileInView={{
-          opacity: 1,
-          y: 0
-        }} viewport={{
-          once: true
-        }} className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-display font-bold mb-4">
-              How It Works
-            </h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">
-              Get started in minutes. It's simple, safe, and designed for students.
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            {/* For Riders */}
-            <motion.div initial={{
-            opacity: 0,
-            x: -50
-          }} whileInView={{
-            opacity: 1,
-            x: 0
-          }} viewport={{
-            once: true
-          }} transition={{
-            duration: 0.6
-          }} className="glass rounded-2xl p-8 border-2 border-blue-500/20 hover:border-blue-500/40 transition-colors">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center">
-                  <Users className="w-6 h-6 text-blue-400" />
-                </div>
-                <div>
-                  <h3 className="font-display font-bold text-2xl">For Riders</h3>
-                  <p className="text-sm text-muted-foreground">Find your perfect ride</p>
-                </div>
-              </div>
-              <ol className="space-y-4">
-                {["Enter your pickup location and destination", "Browse available rides or create a ride alert", "Contact the driver via Instagram to coordinate", "Split the cost and enjoy the ride!"].map((step, i) => <motion.li key={i} initial={{
-                opacity: 0,
-                x: -20
-              }} whileInView={{
-                opacity: 1,
-                x: 0
-              }} viewport={{
-                once: true
-              }} transition={{
-                delay: i * 0.1
-              }} className="flex items-start gap-3">
-                    <span className="flex-shrink-0 w-7 h-7 rounded-full bg-blue-500/20 text-blue-400 text-sm font-bold flex items-center justify-center">
-                      {i + 1}
-                    </span>
-                    <span className="text-muted-foreground pt-0.5">{step}</span>
-                  </motion.li>)}
-              </ol>
-              <Link to="/rider" className="mt-6 inline-block">
-                <Button variant="outline" className="group border-blue-500/30 hover:border-blue-500 hover:bg-blue-500/10">
-                  Start as Rider
-                  <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              </Link>
-            </motion.div>
-
-            {/* For Drivers */}
-            <motion.div initial={{
-            opacity: 0,
-            x: 50
-          }} whileInView={{
-            opacity: 1,
-            x: 0
-          }} viewport={{
-            once: true
-          }} transition={{
-            duration: 0.6
-          }} className="glass rounded-2xl p-8 border-2 border-emerald-500/20 hover:border-emerald-500/40 transition-colors">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                  <Car className="w-6 h-6 text-emerald-400" />
-                </div>
-                <div>
-                  <h3 className="font-display font-bold text-2xl">For Drivers</h3>
-                  <p className="text-sm text-muted-foreground">Share your journey</p>
-                </div>
-              </div>
-              <ol className="space-y-4">
-                {["Post your upcoming trip with available seats", "Set your price per seat", "Connect with passengers", "Share the journey and earn back your gas money"].map((step, i) => <motion.li key={i} initial={{
-                opacity: 0,
-                x: 20
-              }} whileInView={{
-                opacity: 1,
-                x: 0
-              }} viewport={{
-                once: true
-              }} transition={{
-                delay: i * 0.1
-              }} className="flex items-start gap-3">
-                    <span className="flex-shrink-0 w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 text-sm font-bold flex items-center justify-center">
-                      {i + 1}
-                    </span>
-                    <span className="text-muted-foreground pt-0.5">{step}</span>
-                  </motion.li>)}
-              </ol>
-              <Link to="/driver" className="mt-6 inline-block">
-                <Button variant="outline" className="group border-emerald-500/30 hover:border-emerald-500 hover:bg-emerald-500/10">
-                  Start as Driver
-                  <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              </Link>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Benefits */}
-      <section className="relative z-10 py-24 px-4 bg-gradient-to-b from-transparent to-card/50">
-        <div className="container mx-auto max-w-4xl">
-          <motion.div initial={{
-          opacity: 0,
-          y: 30
-        }} whileInView={{
-          opacity: 1,
-          y: 0
-        }} viewport={{
-          once: true
-        }} className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-display font-bold mb-4">
-              Why Humsafar?
-            </h2>
-          </motion.div>
-
-          <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{
-          once: true
-        }} className="space-y-4">
-            {[{
-            icon: Zap,
-            title: "AI-Powered",
-            desc: "Smart auto-fill makes posting and searching rides effortless"
-          }, {
-            icon: Shield,
-            title: "Student Verified",
-            desc: "Only verified college students can use the platform"
-          }, {
-            icon: IndianRupee,
-            title: "Fair Pricing",
-            desc: "Transparent cost splitting ensures everyone pays their share"
-          }, {
-            icon: CheckCircle,
-            title: "Flexible",
-            desc: "Cancel or modify rides anytime without penalties"
-          }].map((benefit, i) => <motion.div key={i} variants={fadeInUp} custom={i} className="glass rounded-xl p-6 flex items-center gap-6 group hover:border-primary/30 transition-colors">
-                <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 group-hover:bg-primary/20 transition-colors">
-                  <benefit.icon className="w-7 h-7 text-primary" />
-                </div>
-                <div>
-                  <h3 className="font-display font-semibold text-lg mb-1">{benefit.title}</h3>
-                  <p className="text-muted-foreground">{benefit.desc}</p>
-                </div>
-              </motion.div>)}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="relative z-10 py-24 px-4">
-        <div className="container mx-auto">
-          <motion.div initial={{
-          opacity: 0,
-          scale: 0.95
-        }} whileInView={{
-          opacity: 1,
-          scale: 1
-        }} viewport={{
-          once: true
-        }} className="glass rounded-3xl p-8 md:p-16 text-center max-w-4xl mx-auto animated-border relative overflow-hidden">
-            {/* Decorative elements */}
-            <div className="absolute top-0 left-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 right-0 w-40 h-40 bg-primary/5 rounded-full blur-3xl" />
-            
-            <h2 className="text-3xl md:text-5xl font-display font-bold mb-4 relative">
-              Ready to Start Sharing Rides?
-            </h2>
-            <p className="text-lg text-muted-foreground mb-8 max-w-xl mx-auto relative">
-              Join thousands of college students saving money and making new friends on their commute.
-            </p>
-            <Link to="/auth?mode=signup">
-              <Button variant="glow" size="xl" className="relative">
-                Create Free Account
-              </Button>
-            </Link>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-border py-12 px-4">
-        <div className="container mx-auto">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-                <Car className="w-5 h-5 text-primary-foreground" />
-              </div>
-              <span className="font-display font-bold text-lg">Humsafar</span>
+        {/* An example ride, clearly labelled as an example */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.6 }}
+          className="mt-14 w-full max-w-md text-left"
+        >
+          <p className="mb-2 text-center text-xs uppercase tracking-[0.2em] text-muted-foreground">An example ride</p>
+          <div className="relative rounded-xl border border-border bg-card/90 backdrop-blur-sm">
+            <div className="flex items-center justify-between px-5 pt-4 text-sm text-muted-foreground">
+              <span>Friday, 7:30 AM</span>
+              <span>3 of 4 seats left</span>
             </div>
-            
-            <div className="flex items-center gap-6 text-sm text-muted-foreground">
-              <Link to="/auth" className="hover:text-foreground transition-colors">Sign In</Link>
-              <Link to="/auth?mode=signup" className="hover:text-foreground transition-colors">Sign Up</Link>
+            <div className="px-5 pt-3 pb-5 flex items-center gap-3">
+              <div className="min-w-0">
+                <p className="font-display font-bold text-xl leading-tight">RVCE</p>
+                <p className="text-xs text-muted-foreground">Mysore Road</p>
+              </div>
+              <div className="flex-1 flex items-center gap-1" aria-hidden="true">
+                <span className="h-2 w-2 rounded-full bg-primary" />
+                <span className="flex-1 border-t border-dashed border-muted-foreground/50" />
+                <span className="h-2 w-2 rounded-full border border-primary" />
+              </div>
+              <div className="min-w-0 text-right">
+                <p className="font-display font-bold text-xl leading-tight">Majestic</p>
+                <p className="text-xs text-muted-foreground">Bus stand</p>
+              </div>
+            </div>
+            <div className="relative border-t border-dashed border-border">
+              <span className="absolute -left-2 -top-2 h-4 w-4 rounded-full bg-background" aria-hidden="true" />
+              <span className="absolute -right-2 -top-2 h-4 w-4 rounded-full bg-background" aria-hidden="true" />
+              <div className="flex items-center justify-between px-5 py-4">
+                <div>
+                  <p className="text-sm font-medium">Ananya, RVCE</p>
+                  <p className="text-xs text-muted-foreground">Approved driver</p>
+                </div>
+                <p className="font-display font-bold text-2xl">
+                  ₹60 <span className="text-sm font-normal text-muted-foreground">/ seat</span>
+                </p>
+              </div>
             </div>
           </div>
-          
-          <div className="mt-8 pt-8 border-t border-border/50 text-center text-sm text-muted-foreground">© {new Date().getFullYear()} Humsafar. Built for students, by students.</div>
-        </div>
-      </footer>
-    </main>;
+        </motion.div>
+      </section>
+
+      {/* Everything below sits on a solid background so the motion stays a hero-only moment */}
+      <div className="relative z-10 bg-background">
+        {/* How it works */}
+        <section id="how" className="py-24 px-4 border-t border-border">
+          <div className="container mx-auto max-w-5xl">
+            <h2 className="text-3xl md:text-5xl font-display font-bold mb-3">How a ride works</h2>
+            <p className="text-muted-foreground max-w-xl mb-14">From an empty seat to a shared ride in four steps.</p>
+            <ol className="grid gap-10 md:grid-cols-4">
+              {STEPS.map((step, i) => (
+                <li key={step.title} className="border-t border-foreground/20 pt-4">
+                  <span className="font-display text-4xl font-extrabold text-primary">{String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="mt-3 mb-2 text-lg font-semibold">{step.title}</h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Safety */}
+        <section id="safety" className="py-24 px-4 border-t border-border bg-card/40">
+          <div className="container mx-auto max-w-5xl grid gap-12 md:grid-cols-[1fr_1.6fr]">
+            <div>
+              <h2 className="text-3xl md:text-5xl font-display font-bold mb-4">Safety, in plain terms</h2>
+              <p className="text-muted-foreground">
+                What the app actually does today, and what it does not. We would rather tell you than overpromise.
+              </p>
+            </div>
+            <dl className="divide-y divide-border border-y border-border">
+              {SAFETY.map((item) => (
+                <div key={item.title} className="py-5">
+                  <dt className="font-semibold mb-1">{item.title}</dt>
+                  <dd className="text-sm leading-relaxed text-muted-foreground">{item.text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {/* Money */}
+        <section className="py-24 px-4 border-t border-border">
+          <div className="container mx-auto max-w-3xl text-center">
+            <h2 className="text-3xl md:text-5xl font-display font-bold mb-5">
+              You pay for the seat.<br className="hidden md:block" /> <span className="text-primary">Nothing else.</span>
+            </h2>
+            <p className="text-lg text-muted-foreground">
+              No booking fee, no subscription. The driver sets the price, you settle up in person, and Humsafar just
+              keeps track of who is sitting where.
+            </p>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="py-24 px-4 border-t border-border bg-card/40">
+          <div className="container mx-auto max-w-3xl">
+            <h2 className="text-3xl md:text-5xl font-display font-bold mb-10">Questions people ask</h2>
+            <Accordion type="single" collapsible className="w-full">
+              {FAQ.map((item, i) => (
+                <AccordionItem key={item.q} value={`q${i}`}>
+                  <AccordionTrigger className="text-left text-base">{item.q}</AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground leading-relaxed">{item.a}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </section>
+
+        {/* Call to action */}
+        <section className="py-24 px-4 border-t border-border">
+          <div className="container mx-auto max-w-3xl text-center">
+            <h2 className="text-3xl md:text-5xl font-display font-bold mb-8">Heading to campus tomorrow?</h2>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Link to="/auth?mode=signup">
+                <Button size="xl" className="w-full sm:w-auto">Create an account</Button>
+              </Link>
+              <Link to="/auth">
+                <Button variant="hero-outline" size="xl" className="w-full sm:w-auto">Sign in</Button>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer className="border-t border-border py-10 px-4">
+          <div className="container mx-auto max-w-5xl flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+            <Wordmark />
+            <div className="flex gap-6">
+              <a href="#how" className="hover:text-foreground">How it works</a>
+              <a href="#safety" className="hover:text-foreground">Safety</a>
+              <a href="#faq" className="hover:text-foreground">FAQ</a>
+              <Link to="/auth" className="hover:text-foreground">Sign in</Link>
+            </div>
+            <p>© {new Date().getFullYear()} Humsafar</p>
+          </div>
+        </footer>
+      </div>
+    </main>
+  );
 };
+
 export default Index;
