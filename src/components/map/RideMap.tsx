@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-import { geocodeLocation, calculateRouteEstimation } from "@/lib/geocoding";
-import { Navigation, Clock, Loader2 } from "lucide-react";
+import { geocodeLocation, type RouteEstimation } from "@/lib/geocoding";
+import { createMap, drawTrip, pickupIcon, watchSize } from "@/lib/leafletSetup";
+import { Navigation, Clock, Loader2, MapPinOff } from "lucide-react";
 
 interface RideMapProps {
   origin?: string;
@@ -11,153 +11,105 @@ interface RideMapProps {
   showEstimation?: boolean;
 }
 
-// Fix Leaflet default icon issue
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png",
-  iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png",
-  shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-});
+type Status = "loading" | "ready" | "notfound";
 
 const RideMap = ({ origin, destination, className = "", showEstimation = true }: RideMapProps) => {
-  const mapRef = useRef<HTMLDivElement>(null);
-  const mapInstanceRef = useRef<L.Map | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [estimation, setEstimation] = useState<{distance: string; duration: string} | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const layerRef = useRef<L.LayerGroup | null>(null);
+  const [status, setStatus] = useState<Status>("loading");
+  const [estimation, setEstimation] = useState<RouteEstimation | null>(null);
 
+  // 1. Create the map once for this component's lifetime.
   useEffect(() => {
-    if (!mapRef.current) return;
+    const box = boxRef.current;
+    if (!box) return;
 
-    // Cleanup previous map
-    if (mapInstanceRef.current) {
-      mapInstanceRef.current.remove();
-      mapInstanceRef.current = null;
-    }
+    const map = createMap(box, { scrollWheelZoom: false });
+    mapRef.current = map;
+    layerRef.current = L.layerGroup().addTo(map);
 
-    const initMap = async () => {
-      setLoading(true);
-      
-      // Geocode locations
-      const originCoords = origin ? await geocodeLocation(origin) : null;
-      const destCoords = destination ? await geocodeLocation(destination) : null;
+    // Scroll-zoom only after the map has been clicked, so scrolling the page never gets stuck on it.
+    map.on("click focus", () => map.scrollWheelZoom.enable());
+    map.on("mouseout blur", () => map.scrollWheelZoom.disable());
 
-      const defaultCoords: [number, number] = [12.9716, 77.5946]; // Bengaluru
-      const mapCenter = originCoords || defaultCoords;
-
-      // Initialize map
-      const map = L.map(mapRef.current!, {
-        center: mapCenter,
-        zoom: destCoords ? 6 : 10,
-        zoomControl: true,
-        scrollWheelZoom: false,
-      });
-
-      mapInstanceRef.current = map;
-
-      // Add dark theme tiles
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        subdomains: "abcd",
-        maxZoom: 19,
-      }).addTo(map);
-
-      // Create custom icons
-      const originIcon = L.divIcon({
-        className: "custom-marker",
-        html: `<div style="
-          width: 24px; 
-          height: 24px; 
-          background: hsl(160, 84%, 39%); 
-          border-radius: 50%; 
-          border: 3px solid white;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-        "></div>`,
-        iconSize: [24, 24],
-        iconAnchor: [12, 12],
-      });
-
-      const destIcon = L.divIcon({
-        className: "custom-marker",
-        html: `<div style="
-          width: 24px; 
-          height: 24px; 
-          background: hsl(0, 84%, 60%); 
-          border-radius: 50%; 
-          border: 3px solid white;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-        "></div>`,
-        iconSize: [24, 24],
-        iconAnchor: [12, 12],
-      });
-
-      // Add origin marker
-      if (originCoords) {
-        L.marker(originCoords, { icon: originIcon })
-          .addTo(map)
-          .bindPopup(`<strong>Pickup:</strong> ${origin}`);
-      }
-
-      // Add destination marker and route line
-      if (destCoords && originCoords) {
-        L.marker(destCoords, { icon: destIcon })
-          .addTo(map)
-          .bindPopup(`<strong>Dropoff:</strong> ${destination}`);
-
-        // Draw route line
-        L.polyline([originCoords, destCoords], {
-          color: "hsl(160, 84%, 50%)",
-          weight: 3,
-          opacity: 0.8,
-          dashArray: "10, 10",
-        }).addTo(map);
-
-        // Fit map to show both markers
-        const bounds = L.latLngBounds([originCoords, destCoords]);
-        map.fitBounds(bounds, { padding: [50, 50] });
-
-        // Calculate route estimation
-        if (showEstimation && origin && destination) {
-          const est = await calculateRouteEstimation(origin, destination);
-          setEstimation(est);
-        }
-      }
-
-      setLoading(false);
+    const stopWatching = watchSize(map, box);
+    return () => {
+      stopWatching();
+      map.remove();
+      mapRef.current = null;
+      layerRef.current = null;
     };
+  }, []);
 
-    initMap();
+  // 2. Show the trip whenever the places change.
+  useEffect(() => {
+    let stale = false;
+    const map = mapRef.current;
+    const layer = layerRef.current;
+    if (!map || !layer) return;
+
+    (async () => {
+      setStatus("loading");
+      setEstimation(null);
+      layer.clearLayers();
+
+      const [from, to] = await Promise.all([
+        origin ? geocodeLocation(origin) : Promise.resolve(null),
+        destination ? geocodeLocation(destination) : Promise.resolve(null),
+      ]);
+      if (stale) return;
+
+      if (from && to) {
+        const summary = await drawTrip(map, layer, { from, to, fromName: origin!, toName: destination! }, () => stale);
+        if (stale) return;
+        if (showEstimation) setEstimation(summary);
+        setStatus("ready");
+      } else if (from || to) {
+        // Only one end could be found: still show it.
+        const at = (from || to)!;
+        L.marker(at, { icon: pickupIcon() }).addTo(layer).bindPopup(`<strong>${(from ? origin : destination)!}</strong>`);
+        map.setView(at, 13);
+        setStatus("ready");
+      } else {
+        setStatus("notfound");
+      }
+    })();
 
     return () => {
-      if (mapInstanceRef.current) {
-        mapInstanceRef.current.remove();
-        mapInstanceRef.current = null;
-      }
+      stale = true;
     };
   }, [origin, destination, showEstimation]);
 
   return (
-    <div className="relative">
-      {loading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-card/80 backdrop-blur-sm z-10 rounded-lg">
+    <div className="relative h-full min-h-[200px] w-full overflow-hidden rounded-lg">
+      <div ref={boxRef} className={`absolute inset-0 ${className}`} />
+
+      {status === "loading" && (
+        <div className="absolute inset-0 z-[500] flex items-center justify-center bg-card/70 pointer-events-none">
           <Loader2 className="w-6 h-6 animate-spin text-primary" />
         </div>
       )}
-      <div 
-        ref={mapRef} 
-        className={`w-full h-full min-h-[200px] rounded-lg overflow-hidden ${className}`}
-        style={{ background: "hsl(var(--card))" }}
-      />
-      {/* Route Estimation Overlay */}
-      {showEstimation && estimation && !loading && (
-        <div className="absolute bottom-2 left-2 right-2 flex items-center justify-center gap-4 p-2 rounded-lg glass-strong text-xs">
-          <div className="flex items-center gap-1.5">
+
+      {status === "notfound" && (
+        <div className="absolute inset-0 z-[500] flex flex-col items-center justify-center gap-2 bg-card/90 px-4 text-center text-sm text-muted-foreground">
+          <MapPinOff className="w-5 h-5" />
+          We could not find these places on the map.
+        </div>
+      )}
+
+      {showEstimation && estimation && status === "ready" && (
+        <div className="absolute bottom-2 left-2 right-2 z-[500] flex items-center justify-center gap-4 rounded-lg border border-border bg-card/95 p-2 text-xs pointer-events-none">
+          <span className="flex items-center gap-1.5 font-medium">
             <Navigation className="w-3.5 h-3.5 text-primary" />
-            <span className="font-medium">{estimation.distance}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
+            {estimation.approximate ? "about " : ""}
+            {estimation.distance}
+          </span>
+          <span className="flex items-center gap-1.5 font-medium">
             <Clock className="w-3.5 h-3.5 text-primary" />
-            <span className="font-medium">{estimation.duration}</span>
-          </div>
+            {estimation.approximate ? "about " : ""}
+            {estimation.duration}
+          </span>
         </div>
       )}
     </div>
