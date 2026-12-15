@@ -3,26 +3,28 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
-import Index from "./pages/Index";
-import Auth from "./pages/Auth";
-import NotFound from "./pages/NotFound";
-import RiderDashboard from "./pages/rider/RiderDashboard";
-import SearchRides from "./pages/rider/SearchRides";
-import RiderAlerts from "./pages/rider/RiderAlerts";
-import RiderBookings from "./pages/rider/RiderBookings";
-import DriverDashboard from "./pages/driver/DriverDashboard";
-import CreateRide from "./pages/driver/CreateRide";
-import DriverMyRides from "./pages/driver/DriverMyRides";
-import DriverVerification from "./pages/driver/DriverVerification";
-import Profile from "./pages/Profile";
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import AdminUsers from "./pages/admin/AdminUsers";
-import AdminRides from "./pages/admin/AdminRides";
-import AdminSettings from "./pages/admin/AdminSettings";
-import RideChat from "./pages/chat/RideChat";
-import FullMapView from "./pages/map/FullMapView";
-import PublicDriverProfile from "./pages/profile/PublicDriverProfile";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
+const Index = lazy(() => import("./pages/Index"));
+const Auth = lazy(() => import("./pages/Auth"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const RiderDashboard = lazy(() => import("./pages/rider/RiderDashboard"));
+const SearchRides = lazy(() => import("./pages/rider/SearchRides"));
+const RiderAlerts = lazy(() => import("./pages/rider/RiderAlerts"));
+const RiderBookings = lazy(() => import("./pages/rider/RiderBookings"));
+const DriverDashboard = lazy(() => import("./pages/driver/DriverDashboard"));
+const CreateRide = lazy(() => import("./pages/driver/CreateRide"));
+const DriverMyRides = lazy(() => import("./pages/driver/DriverMyRides"));
+const DriverVerification = lazy(() => import("./pages/driver/DriverVerification"));
+const Profile = lazy(() => import("./pages/Profile"));
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const AdminUsers = lazy(() => import("./pages/admin/AdminUsers"));
+const AdminRides = lazy(() => import("./pages/admin/AdminRides"));
+const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
+const RideChat = lazy(() => import("./pages/chat/RideChat"));
+const FullMapView = lazy(() => import("./pages/map/FullMapView"));
+const PublicDriverProfile = lazy(() => import("./pages/profile/PublicDriverProfile"));
 
 const queryClient = new QueryClient();
 
@@ -57,7 +59,7 @@ const AppRoutes = () => (
     <Route path="/driver/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
     
     {/* Public Driver Profile */}
-    <Route path="/driver/:driverId" element={<PublicDriverProfile />} />
+    <Route path="/driver/:driverId" element={<ProtectedRoute><PublicDriverProfile /></ProtectedRoute>} />
     
     {/* Chat Route */}
     <Route path="/chat/:rideId" element={<ProtectedRoute><RideChat /></ProtectedRoute>} />
@@ -82,7 +84,17 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
-          <AppRoutes />
+          <ErrorBoundary>
+            <Suspense
+              fallback={
+                <div className="min-h-screen flex items-center justify-center bg-background">
+                  <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                </div>
+              }
+            >
+              <AppRoutes />
+            </Suspense>
+          </ErrorBoundary>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
