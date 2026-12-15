@@ -1,73 +1,73 @@
-# Welcome to your Lovable project
+# Humsafar
 
-## Project info
+Carpooling for college students. Drivers post a ride, riders search and book a seat, and everyone
+chats, gets notified and rates each other afterwards. Built for a closed campus community:
+verified drivers, college-email signup, an SOS button and an admin console.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+**Stack:** React 18 + TypeScript + Vite, Tailwind + shadcn/ui, Leaflet maps, Supabase
+(Postgres with row-level security, Auth, Storage, Edge Functions), Resend for email, Anthropic for
+the optional AI helper.
 
-## How can I edit this code?
+## What it does
 
-There are several ways of editing your application.
+| Role | Can do |
+|---|---|
+| **Rider** | Search rides (plain-English search with the AI helper), book and cancel seats, ride alerts, chat with the driver, rate drivers, see rides on a map |
+| **Driver** | Submit licence and vehicle for approval, post and edit rides (plain-English autofill), see bookings, mark rides complete |
+| **Admin** | Approve or reject driver verifications, manage users and rides, receive SOS alerts, set which college email domains may sign up |
+| **Everyone** | In-app and email notifications, public driver profile, SOS button |
 
-**Use Lovable**
+## How it is kept safe
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+Everything that matters is enforced by the database, not by the browser:
 
-Changes made via Lovable will be committed automatically to this repo.
+- **Booking is one server function** (`book_ride`). It locks the ride, checks seats, price, departure
+  time and ownership, and takes the seat in the same step. Overbooking and self-set prices are impossible.
+- **Contact details are private.** Email, phone and emergency contact live in `profile_private`
+  and can only be read by the owner and admins. Names and photos are visible to signed-in users only.
+- **Only approved drivers can post rides**, and nobody can approve their own verification.
+- **Email is not an open relay.** The mail function accepts calls only from the database with a shared
+  secret, and escapes everything it puts into an email.
+- **SOS** notifies all admins and the ride's driver (in the app and by email) with a map link.
+  It does not call or text anyone, so the app tells the user to call 112 as well.
+- **Signup can be limited** to your college's email domains from Admin, Settings.
 
-**Use your preferred IDE**
+Details of every rule are in [`supabase/migrations/20251216000000_production_hardening.sql`](supabase/migrations/20251216000000_production_hardening.sql).
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Run it locally
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm install
+cp .env.example .env.local     # then fill in your Supabase URL and key
+npm run dev                    # http://localhost:8080
 ```
 
-**Edit a file directly in GitHub**
+Other commands: `npm test` (database rules + unit tests), `npm run lint`, `npm run typecheck`, `npm run build`.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Go live
 
-**Use GitHub Codespaces**
+See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for the step-by-step: Supabase project, migrations,
+function secrets, Resend domain, Vercel, and the first admin account.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Tests
 
-## What technologies are used for this project?
+`npm test` starts an in-memory Postgres (PGlite), runs every migration, and then attacks the rules as
+a signed-in rider, a driver, an admin and a signed-out visitor: overbooking, double booking, direct
+writes to the bookings table, reading someone else's phone number, self-approving a driver, forged
+email calls, SOS fan-out, and more.
 
-This project is built with:
+## Project layout
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+```
+src/pages/        screens (rider, driver, admin, chat, map)
+src/components/   shared UI
+src/lib/          geocoding, exports, formatting
+supabase/migrations/   database schema and rules, in order
+supabase/functions/    ai-autofill, send-notification-email
+tests/db/         database rule tests
+docs/             deployment guide
+```
 
-## How can I deploy this project?
+## Licence
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+MIT. See [LICENSE](LICENSE).

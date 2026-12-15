@@ -21,6 +21,11 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
+      // Existing screens use loosely typed Supabase rows; tighten these gradually.
+      "@typescript-eslint/no-explicit-any": "warn",
+      // shadcn/ui components declare empty prop interfaces on purpose.
+      "@typescript-eslint/no-empty-object-type": "off",
+      "@typescript-eslint/no-require-imports": "off",
     },
   },
 );
