@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ShaderBackground } from "@/components/ShaderBackground";
 import { Button } from "@/components/ui/button";
-import { HumsafarMark } from "@/components/HumsafarMark";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
@@ -72,8 +71,7 @@ const FAQ = [
 ];
 
 const Wordmark = () => (
-  <Link to="/" className="flex items-center gap-2.5">
-    <HumsafarMark size={30} />
+  <Link to="/" className="flex items-center">
     <span className="font-display font-bold text-xl tracking-tight">Humsafar</span>
   </Link>
 );
