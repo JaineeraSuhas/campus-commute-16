@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { RoleMark } from "@/components/RoleMark";
+import { GridPulse } from "@/components/ui/grid-pulse";
+import { SiteFooter } from "@/components/SiteFooter";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,6 +63,13 @@ const NAV: Record<Role, { href: string; icon: typeof Car; label: string; short?:
 
 const ROLE_LABEL: Record<Role, string> = { rider: "Rider", driver: "Driver", admin: "Admin" };
 
+// Each panel keeps its own colour family in the background grid: blue, green, purple.
+const GRID_HUES: Record<Role, { hueTop: number; hueSpan: number }> = {
+  rider: { hueTop: 250, hueSpan: 50 },
+  driver: { hueTop: 165, hueSpan: 45 },
+  admin: { hueTop: 285, hueSpan: 40 },
+};
+
 const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
   const { user, signOut, isAdmin } = useAuth();
   const location = useLocation();
@@ -88,21 +97,19 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
     location.pathname === href || (href.split("/").length > 2 && location.pathname.startsWith(href));
 
   return (
-    <div className="min-h-screen relative bg-background text-foreground">
-      {/* Background: your image if one is set in src/config/panelBackgrounds.ts, otherwise a soft tint of the role colour */}
-      <div className="fixed inset-0 -z-0 pointer-events-none" aria-hidden="true">
-        {background ? (
-          <>
-            <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${background})` }} />
-            <div className="absolute inset-0 bg-background" style={{ opacity: PANEL_BACKGROUND_OVERLAY }} />
-          </>
-        ) : (
-          <div
-            className="absolute inset-0"
-            style={{ background: "radial-gradient(900px 420px at 50% -80px, hsl(var(--primary) / 0.14), transparent 70%)" }}
-          />
-        )}
-      </div>
+    <div data-panel className="min-h-screen flex flex-col relative bg-background text-foreground">
+      {/* Background: an optional image (src/config/panelBackgrounds.ts) under the pulsing grid */}
+      {background && (
+        <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+          <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${background})` }} />
+          <div className="absolute inset-0 bg-background" style={{ opacity: PANEL_BACKGROUND_OVERLAY }} />
+        </div>
+      )}
+      <GridPulse
+        className="fixed z-0"
+        avoid="[data-panel] main h1, [data-panel] main h1 + p"
+        {...GRID_HUES[type]}
+      />
 
       {/* Top bar */}
       <header className="fixed top-0 inset-x-0 z-50 h-16 border-b border-border bg-background/85 backdrop-blur-md">
@@ -221,7 +228,11 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
       </header>
 
       {/* Page content */}
-      <main className="relative z-10 mx-auto max-w-6xl px-4 pt-24 pb-28 lg:pb-12">{children}</main>
+      <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 pt-24 pb-12">{children}</main>
+
+      <div className="relative z-10 bg-background/80 backdrop-blur-sm pb-20 lg:pb-0">
+        <SiteFooter wide />
+      </div>
 
       {/* Phone navigation: bottom tab bar */}
       <nav
