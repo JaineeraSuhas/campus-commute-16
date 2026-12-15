@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { ShaderBackground } from "@/components/ShaderBackground";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Car, Users, MapPin, IndianRupee, Bell, Instagram, Clock, Shield, Star, Zap, CheckCircle, ArrowRight, Twitter } from "lucide-react";
+import { Car, Users, MapPin, IndianRupee, Bell, Instagram, Clock, Shield, Star, Zap, CheckCircle, ArrowRight } from "lucide-react";
 const fadeInUp = {
   hidden: {
     opacity: 0,
@@ -41,7 +41,7 @@ const Index = () => {
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <Twitter className="w-5 h-5 text-destructive-foreground" />
+              <Car className="w-5 h-5 text-destructive-foreground" />
             </div>
             <span className="font-display font-bold text-lg">Humsafar</span>
           </Link>
@@ -167,34 +167,6 @@ const Index = () => {
             <div className="w-1 h-2 bg-primary rounded-full" />
           </motion.div>
         </motion.div>
-      </section>
-
-      {/* Trusted By Section */}
-      <section className="relative z-10 py-16 px-4 border-y border-border/50">
-        <div className="container mx-auto">
-          <motion.p initial={{
-          opacity: 0
-        }} whileInView={{
-          opacity: 1
-        }} viewport={{
-          once: true
-        }} className="text-center text-muted-foreground text-sm uppercase tracking-widest mb-8">
-            Trusted by students at top universities
-          </motion.p>
-          <motion.div initial={{
-          opacity: 0
-        }} whileInView={{
-          opacity: 1
-        }} viewport={{
-          once: true
-        }} transition={{
-          delay: 0.2
-        }} className="flex flex-wrap justify-center items-center gap-8 md:gap-16 opacity-50">
-            {["MIT", "Stanford", "Harvard", "UCLA", "NYU", "Berkeley"].map(uni => <span key={uni} className="text-xl md:text-2xl font-display font-bold text-muted-foreground">
-                {uni}
-              </span>)}
-          </motion.div>
-        </div>
       </section>
 
       {/* Features Section */}
@@ -389,65 +361,6 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section className="relative z-10 py-24 px-4">
-        <div className="container mx-auto">
-          <motion.div initial={{
-          opacity: 0,
-          y: 30
-        }} whileInView={{
-          opacity: 1,
-          y: 0
-        }} viewport={{
-          once: true
-        }} className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-display font-bold mb-4">
-              Loved by Students
-            </h2>
-            <p className="text-muted-foreground">See what our community has to say</p>
-          </motion.div>
-
-          <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{
-          once: true
-        }} className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {[{
-            name: "Sarah M.",
-            college: "MIT",
-            text: "Saved so much money commuting home for breaks. Met some amazing people too!",
-            rating: 5
-          }, {
-            name: "Jake R.",
-            college: "Stanford",
-            text: "As a driver, I've offset most of my gas costs. The AI features make posting rides super easy.",
-            rating: 5
-          }, {
-            name: "Emma L.",
-            college: "UCLA",
-            text: "The ride alerts are a game changer. Never miss a ride home anymore!",
-            rating: 5
-          }].map((testimonial, i) => <motion.div key={i} variants={fadeInUp} custom={i}>
-                <Card className="glass h-full">
-                  <CardContent className="p-6">
-                    <div className="flex gap-1 mb-4">
-                      {[...Array(testimonial.rating)].map((_, j) => <Star key={j} className="w-4 h-4 fill-primary text-primary" />)}
-                    </div>
-                    <p className="text-muted-foreground mb-4">"{testimonial.text}"</p>
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                        <span className="text-primary font-semibold">{testimonial.name[0]}</span>
-                      </div>
-                      <div>
-                        <p className="font-medium text-sm">{testimonial.name}</p>
-                        <p className="text-xs text-muted-foreground">{testimonial.college}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>)}
-          </motion.div>
-        </div>
-      </section>
-
       {/* Benefits */}
       <section className="relative z-10 py-24 px-4 bg-gradient-to-b from-transparent to-card/50">
         <div className="container mx-auto max-w-4xl">
@@ -461,7 +374,7 @@ const Index = () => {
           once: true
         }} className="text-center mb-16">
             <h2 className="text-3xl md:text-5xl font-display font-bold mb-4">
-              Why College Carpool?
+              Why Humsafar?
             </h2>
           </motion.div>
 
@@ -536,7 +449,7 @@ const Index = () => {
               <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
                 <Car className="w-5 h-5 text-primary-foreground" />
               </div>
-              <span className="font-display font-bold text-lg">College Carpool</span>
+              <span className="font-display font-bold text-lg">Humsafar</span>
             </div>
             
             <div className="flex items-center gap-6 text-sm text-muted-foreground">
@@ -545,7 +458,7 @@ const Index = () => {
             </div>
           </div>
           
-          <div className="mt-8 pt-8 border-t border-border/50 text-center text-sm text-muted-foreground">© 2025 College Carpool. Built for students, by students.</div>
+          <div className="mt-8 pt-8 border-t border-border/50 text-center text-sm text-muted-foreground">© {new Date().getFullYear()} Humsafar. Built for students, by students.</div>
         </div>
       </footer>
     </main>;

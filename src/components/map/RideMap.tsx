@@ -41,7 +41,7 @@ const RideMap = ({ origin, destination, className = "", showEstimation = true }:
       const originCoords = origin ? await geocodeLocation(origin) : null;
       const destCoords = destination ? await geocodeLocation(destination) : null;
 
-      const defaultCoords: [number, number] = [42.3601, -71.0589]; // Boston
+      const defaultCoords: [number, number] = [12.9716, 77.5946]; // Bengaluru
       const mapCenter = originCoords || defaultCoords;
 
       // Initialize map

@@ -206,7 +206,7 @@ const SearchRides = () => {
             </div>
             <div className="flex gap-3">
               <Input
-                placeholder='Try "I need a ride from Boston to NYC this weekend"'
+                placeholder='Try "I need a ride from RVCE to the airport tomorrow morning"'
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
                 className="flex-1"

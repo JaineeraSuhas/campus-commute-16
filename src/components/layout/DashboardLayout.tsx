@@ -120,7 +120,7 @@ const DashboardLayout = ({ children, type }: DashboardLayoutProps) => {
                  <Shield className="w-5 h-5 text-white" />}
               </div>
               <div>
-                <span className="font-display font-bold text-sm">College Carpool</span>
+                <span className="font-display font-bold text-sm">Humsafar</span>
                 <p className={cn(
                   "text-xs capitalize",
                   type === "rider" ? "text-blue-400" : type === "driver" ? "text-emerald-400" : "text-purple-400"
